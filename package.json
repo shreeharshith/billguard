@@ -1,0 +1,9 @@
+{
+  "name": "billguard-agent",
+  "private": true,
+  "scripts": {
+    "start": "bun server.js",
+    "dev": "bun server.js"
+  },
+  "dependencies": {}
+}

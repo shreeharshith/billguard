@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: billguard-agent
+    env: bun
+    plan: free
+    buildCommand: echo "No build step needed"
+    startCommand: bun server.js
+    envVars:
+      HINDSIGHT_API_KEY: ${HINDSIGHT_API_KEY}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      HINDSIGHT_URL: https://api.hindsight.vectorize.io
+      GROQ_MODEL: openai/gpt-oss-120b
