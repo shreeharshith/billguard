@@ -5,9 +5,9 @@ Project: BillGuard, an AI hospital bill auditor that remembers your bills.
 ## Required technology
 
 - [x] **Hindsight (Vectorize)** — used for all memory: retain, recall and reflect. See `server.js` (`handleRetain`, `handleRecall`, `handleReflect`) and `index.html` (With Memory mode, Memory Panel, Ask Your Memory).
-- [ ] **Band AI desktop** (https://www.band.ai) — add a screenshot of your Band AI room here and say how the team used it.
-  - Screenshot: `band-ai-screenshot.png` (add the file to the repo root)
-  - How it was used: add two lines here about the Band AI room, the agent, and the demo.
+- [x] **Band AI desktop** (https://www.band.ai) — installed on Windows, signed in, and used to run demo rooms with a coding agent.
+  - Screenshot: `band-ai-screenshot.png`
+  - How it was used: BillGuard desktop room was created in Band with the Express Lead agent. The room carries the BillGuard brief, live demo link and repo link. The Band desktop app runs local agents in rooms; Claude Code must be signed in on the machine before an agent replies in a room.
 
 ## Submission requirements
 
