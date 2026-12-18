@@ -109,8 +109,8 @@ function audit(){
   const seen={};let sure=0,ask=0,total=0,flagged=0;const d=parseFloat(s.days);
   const out=s.items.map(it=>{
     const amt=it.qty*it.rate,f=[],k=it.name.trim().toLowerCase(),mrp=+it.mrp||0;let su=0,as=0,dup=false;total+=amt;
-    if(mrp>0){if(it.rate>mrp){su+=(it.rate-mrp)*it.qty;f.push(['bad','Charged '+inr(it.rate-mrp)+' above the printed MRP of '+inr(mrp)+' per unit. Medicines cannot be sold above MRP',1])}else f.push(['ok','Within the printed MRP'])}
-    else if(it.rate>0){as+=(it.rate-0)*it.qty;f.push(['warn','Charged '+inr(it.rate)+' above the usual max per unit for '+it.name,1])}
+    if(mrp>0){if(it.rate>mrp){su+=(it.rate-mrp)*it.qty;f.push(['bad','Charged '+inr2(it.rate-mrp)+' above the printed MRP of '+inr2(mrp)+' per unit. Medicines cannot be sold above MRP',1])}else f.push(['ok','Within the printed MRP'])}
+    else if(it.rate>0){as+=(it.rate-0)*it.qty;f.push(['warn','Charged '+inr2(it.rate)+' above the usual max per unit for '+it.name,1])}
     else f.push(['ok','Within the usual price for '+it.name]);
     if(seen[k]){dup=true;f.push(['warn','Listed more than once. Ask if each entry is genuine, since repeat tests or doses can be valid',1])}
     seen[k]=1;
@@ -163,7 +163,7 @@ function renderDashboard(){
       <div class="flash-card" onclick="showSection('helpline')"><div class="icon">📞</div><h3>Helpline</h3><p>Report overcharges to government</p></div>
     </div>
     <div class="card"><h2>Recent Bills</h2>
-    ${s.items.map((it,i)=>`<div class="item"><div class="top"><span>#${i+1} ${esc(it.name)}</span><span>${inr(it.qty*it.rate)}</span></div><div class="sub">${it.qty} × ${inr(it.rate)}${it.mrp?' · MRP '+inr(it.mrp):''}</div></div>`).join('')}
+    ${s.items.map((it,i)=>`<div class="item"><div class="top"><span>#${i+1} ${esc(it.name)}</span><span>${inr(it.qty*it.rate)}</span></div><div class="sub">${it.qty} × ${inr(it.rate)}${it.mrp?' · MRP '+inr2(it.mrp):''}</div></div>`).join('')}
     ${s.items.length?'':'<p class="sub">No bills yet. Add a bill in Scan.</p>'}</div>`;
   loadDashMemory();
 }
@@ -199,7 +199,7 @@ function renderScan(){
     <button class="s full" id="demo">Load sample bill</button></div>
     ${s.items.length?`<div class="card"><h2>Audit result</h2><div class="sum" style="grid-template-columns:repeat(3,1fr)"><div>Bill total<b style="font-size:17px">${inr(a.total)}</b></div><div>Likely errors<b style="font-size:17px;color:${a.sure>0?'var(--bad)':'var(--ok)'}">${inr(a.sure)}</b></div><div>Worth asking<b style="font-size:17px;color:${a.ask>0?'var(--warn)':'var(--ok)'}">${inr(a.ask)}</b></div></div>
     <p class="sub">${a.flagged} of ${s.items.length} items flagged for review.</p>
-    ${a.out.map((o,i)=>`<div class="item"><div class="top"><span>${esc(o.it.name)}</span><span>${inr(o.amt)}</span></div><div class="sub">${o.it.qty} × ${inr(o.it.rate)}${o.it.mrp?' · MRP '+inr(o.it.mrp):''}</div>${o.f.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}<div><button class="g" data-ed="${i}">Edit</button><button class="g" data-del="${i}">Remove</button></div></div>`).join('')}
+    ${a.out.map((o,i)=>`<div class="item"><div class="top"><span>${esc(o.it.name)}</span><span>${inr(o.amt)}</span></div><div class="sub">${o.it.qty} × ${inr(o.it.rate)}${o.it.mrp?' · MRP '+inr2(o.it.mrp):''}</div>${o.f.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}<div><button class="g" data-ed="${i}">Edit</button><button class="g" data-del="${i}">Remove</button></div></div>`).join('')}
     <button class="s full" id="save-mem">Save this bill to memory</button>
     <p class="sub" id="save-msg"></p>
     </div>
