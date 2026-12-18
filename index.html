@@ -90,6 +90,7 @@ try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(s,JSON.parse(r))}catc
 s.meds=(s.meds||[]).map(m=>typeof m==='string'?{n:m,times:[]}:m);s.taken=s.taken||{};
 const save=()=>{try{s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const inr2=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN');
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- API helpers (Hindsight memory + Groq baseline) ---------- */
@@ -190,6 +191,8 @@ function renderScan(){
     <p class="sub">Enter your hospital bill details to check for overcharges.</p>
     <div class="row"><div><label for="hosp">Hospital name</label><input id="hosp" placeholder="e.g. City Care Hospital" value="${esc(s.hosp)}"></div><div><label for="days">Days you stayed</label><input id="days" type="number" min="0" placeholder="e.g. 3" value="${esc(s.days)}"></div></div>
     <label for="n">Item name</label><input id="n" placeholder="e.g. Paracetamol 500mg">
+    <button class="s full" id="mrp-find" type="button">Find official NPPA price (MRP)</button>
+    <div id="mrp-res"></div>
     <div class="row"><div><label for="q">Qty</label><input id="q" type="number" min="1" value="1"></div><div><label for="r">Rate charged per unit (₹)</label><input id="r" type="number" min="0" step="0.01"></div></div>
     <label for="mrp">MRP on the strip (₹ per unit, medicines only, optional)</label><input id="mrp" type="number" min="0" step="0.01">
     <button class="full" id="add">Add item</button>
@@ -201,8 +204,38 @@ function renderScan(){
     <p class="sub" id="save-msg"></p>
     </div>
     ${a.excess>0?`<div class="alert bad"><b>${a.sure>0?inr(a.sure)+' looks wrongly charged'+(a.ask>0?' and '+inr(a.ask)+' is worth questioning':''):inr(a.ask)+' is worth questioning'}.</b> Step 1: send the letter below to the hospital. Step 2: if they do not fix it, call the helpline.</div>`:''}
-    <p class="note">Built-in prices are approximate typical maximums, not the official NPPA or CGHS lists. Flags are for review, not proof.</p>`:''}
+    <p class="note">Medicine prices come from the official NPPA ceiling price list (DPCO 2013) and the NPPA Pharma Sahi Daam service. Flags are for review, not proof.</p>`:''}
     <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
+  document.getElementById('mrp-find')?.addEventListener('click',async()=>{
+    const q=document.getElementById('n').value.trim(),box=document.getElementById('mrp-res');
+    if(q.length<2){alert('Type a medicine name first, e.g. Paracetamol or Dolo');return;}
+    box.innerHTML='<p class="sub">Searching official NPPA price data...</p>';
+    try{
+      const d=await api('/medicine-price?q='+encodeURIComponent(q));
+      const html=[];
+      if(d.ceiling&&d.ceiling.length){
+        html.push('<div class="card"><b>NPPA ceiling price (maximum for scheduled medicines)</b>');
+        html.push(d.ceiling.map(c=>`<div class="item"><div class="top"><span>${esc(c.name)} ${esc(c.strength)}</span><span>${inr2(c.price)}</span></div><div class="sub">per ${esc(c.unit)} · S.O. ${esc(c.order)} · ${esc(c.orderDate)}</div></div>`).join(''));
+        html.push('</div>');
+      }
+      if(d.branded&&d.branded.length){
+        html.push(`<div class="card"><b>Brand MRP in India${d.yearMonth?' ('+esc(d.yearMonth)+')':''}</b>`);
+        html.push(d.branded.map((b,i)=>`<div class="item"><div class="top"><span>${esc(b.brand||b.name)}</span><span>MRP ${inr2(b.mrp)}</span></div><div class="sub">${esc(b.name)} · ${esc(b.packSize)} · ${esc(b.company)}${b.mrpPerUnit?' · '+inr2(b.mrpPerUnit)+' per unit':''}${b.scheduleStatus?' · '+esc(b.scheduleStatus):''}</div><button class="s" type="button" data-use="${i}">Use this MRP (${inr2(b.mrpPerUnit)} per unit)</button></div>`).join(''));
+        html.push('</div>');
+      }
+      if(d.live===false)html.push('<div class="alert warn">'+esc(d.liveError||'Live NPPA service did not answer. Showing the built-in ceiling list only.')+'</div>');
+      if(!html.length)html.push('<p class="sub">No official price found for "'+esc(q)+'". Try the generic name (e.g. Paracetamol) or a brand name (e.g. Dolo).</p>');
+      html.push(`<p class="note">Official sources: <a href="${esc(d.sourceUrl)}" target="_blank" rel="noopener">NPPA Pharma Sahi Daam</a> · <a href="${esc(d.orderUrl||'https://nppa.gov.in/2026e')}" target="_blank" rel="noopener">NPPA ceiling price orders</a>. Tap "Use this MRP" to fill the MRP field, then add the item.</p>`);
+      box.innerHTML=html.join('');
+      box.querySelectorAll('[data-use]').forEach(btn=>btn.addEventListener('click',()=>{
+        const b=d.branded[+btn.dataset.use];
+        if(!b)return;
+        document.getElementById('n').value=b.name;
+        if(b.mrpPerUnit)document.getElementById('mrp').value=b.mrpPerUnit;
+        box.insertAdjacentHTML('afterbegin','<div class="alert ok">Filled from NPPA: '+esc(b.brand||b.name)+' · '+esc(b.packSize)+' · MRP '+inr2(b.mrp)+' · per unit '+inr2(b.mrpPerUnit)+'. Check that the bill unit matches (tablet/ml).</div>');
+      }));
+    }catch(e){box.innerHTML='<div class="alert bad">'+esc(e.message||'Could not reach the price service.')+'</div>';}
+  });
   document.getElementById('add')?.addEventListener('click',()=>{
     const name=document.getElementById('n').value.trim();
     const qty=+document.getElementById('q').value||1;

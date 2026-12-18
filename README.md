@@ -44,7 +44,19 @@ Open `http://127.0.0.1:3000`.
 | POST | `/api/reflect` | Get AI audit advice based on stored memories |
 | GET | `/api/bank` | Get bank info and memory list |
 | POST | `/api/baseline` | Get "without memory" LLM response (Groq) |
+| GET | `/api/medicines?q=` | Search the bundled NPPA ceiling price list (all 915 scheduled formulations) |
+| GET | `/api/medicine-price?q=` | Live NPPA Pharma Sahi Daam lookup: brand MRP per pack and per unit, plus ceiling price |
 | GET | `/api/health` | Health check |
+
+## Official Medicine Prices (NPPA)
+
+Medicine prices in Bill Scan come from the Government of India National Pharmaceutical Pricing Authority (NPPA):
+
+- `nppa-ceiling-prices.json` holds the official ceiling prices of all **915 scheduled formulations** under DPCO 2013 (S.O. 1575(E) and other orders, 2026), from NPPA Pharma Sahi Daam.
+- `GET /api/medicine-price?q=` looks up live brand-wise MRP (pack MRP and MRP per unit) and ceiling prices on the official [Pharma Sahi Daam](https://nppaipdms.gov.in/NPPA/PharmaSahiDaam/searchMedicine) service.
+- In Bill Scan, type a medicine name and click **Find official NPPA price (MRP)**. Tap a result to fill the MRP field.
+- Refresh the bundled list with `bun scripts/fetch-nppa-prices.mjs`.
+- Sources: [Pharma Sahi Daam](https://nppaipdms.gov.in/NPPA/PharmaSahiDaam/searchMedicine) and [NPPA ceiling price orders](https://nppa.gov.in/2026e).
 
 ## Demo Flow
 

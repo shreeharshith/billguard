@@ -19,6 +19,22 @@ const GROQ_API_KEY = cleanEnv(process.env.GROQ_API_KEY) || "";
 const GROQ_MODEL = cleanEnv(process.env.GROQ_MODEL) || "openai/gpt-oss-120b";
 
 const INDEX_FILE = new URL("./index.html", import.meta.url);
+const PRICES_FILE = new URL("./nppa-ceiling-prices.json", import.meta.url);
+
+/* ---------- Official NPPA medicine prices ---------- */
+/* Ceiling prices of all scheduled formulations (DPCO 2013) come from the
+   Government of India Pharma Sahi Daam service. Refresh the JSON file with:
+   bun scripts/fetch-nppa-prices.mjs */
+let NPPA_PRICES = { count: 0, medicines: [], source: "", sourceUrl: "", orderUrl: "", downloadedAt: "" };
+try {
+  NPPA_PRICES = await Bun.file(PRICES_FILE).json();
+} catch (e) {
+  console.error("Could not load nppa-ceiling-prices.json:", e && e.message);
+}
+const NPPA_LIVE_BASE = "https://nppaipdms.gov.in/NPPA/rest/";
+const NPPA_PORTAL = "https://nppaipdms.gov.in/NPPA/PharmaSahiDaam/searchMedicine";
+const priceCache = new Map();
+const PRICE_CACHE_MS = 10 * 60 * 1000;
 
 /* ---------- Hindsight API base ---------- */
 const HINDSIGHT_BASE = HINDSIGHT_URL.replace(/\/+$/, "") + "/v1";
@@ -201,8 +217,144 @@ async function handleBaseline(req){
   return json({ ok: true, response, mode: "without-memory" });
 }
 
+/* ---------- NPPA medicine price handlers ---------- */
+function priceTokens(q){
+  return String(q || "").toLowerCase().split(/[^a-z0-9./]+/).filter(t => t.length > 1);
+}
+function searchCeiling(q, limit){
+  const tokens = priceTokens(q);
+  if (!tokens.length) return [];
+  const scored = [];
+  for (const m of NPPA_PRICES.medicines || []) {
+    const hay = (m.n + " " + m.s).toLowerCase();
+    if (!tokens.every(t => hay.includes(t))) continue;
+    const name = m.n.toLowerCase();
+    let score = 1;
+    if (name === tokens.join(" ")) score = 5;
+    else if (name.startsWith(tokens[0])) score = 3;
+    if (m.p > 0) scored.push({ score, m });
+  }
+  scored.sort((a, b) => b.score - a.score || a.m.n.localeCompare(b.m.n) || a.m.s.localeCompare(b.m.s));
+  return scored.slice(0, limit || 12).map(x => ({
+    name: x.m.n, strength: x.m.s, price: x.m.p, unit: x.m.u, order: x.m.o, orderDate: x.m.d
+  }));
+}
+function handleMedicines(req){
+  const url = new URL(req.url);
+  const q = (url.searchParams.get("q") || "").trim();
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 20, 1), 100);
+  return json({
+    ok: true,
+    query: q,
+    total: NPPA_PRICES.count || (NPPA_PRICES.medicines || []).length,
+    source: NPPA_PRICES.source,
+    sourceUrl: NPPA_PRICES.sourceUrl,
+    orderUrl: NPPA_PRICES.orderUrl,
+    downloadedAt: NPPA_PRICES.downloadedAt,
+    medicines: searchCeiling(q, limit)
+  });
+}
+
+async function nppaLive(path){
+  const res = await fetch(NPPA_LIVE_BASE + path, {
+    headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!res.ok) throw new Error("NPPA service returned " + res.status);
+  const data = await res.json().catch(() => []);
+  return Array.isArray(data) ? data : [];
+}
+function packRow(r, source){
+  const mrp = Number(r.mrp) || 0;
+  const mrpPerUnit = Number(r.mrpPerUnit) || 0;
+  const ceil = Number(r.ceilingPrice) || 0;
+  return {
+    brand: r.brandName || String(r.skuName || "").split(/\s+/).slice(0, 2).join(" "),
+    name: r.skuName || r.brandName || "",
+    composition: r.composition || "",
+    packSize: r.packSize || "",
+    company: r.company || "",
+    mrp, mrpPerUnit,
+    unitPriceRaw: r.mrpPerUnit ?? null,
+    ceilingPrice: ceil > 0 ? ceil : null,
+    scheduleStatus: r.scheduleStatus || (String(r.scheduleFlag) === "1" ? "Scheduled" : "Non-Scheduled"),
+    yearMonth: r.yearMonth || "",
+    source
+  };
+}
+async function handleMedicinePrice(req){
+  const url = new URL(req.url);
+  const q = (url.searchParams.get("q") || "").trim();
+  if (q.length < 2) return json({ error: "Enter at least 2 letters of the medicine name" }, 400);
+  const key = q.toLowerCase();
+  const hit = priceCache.get(key);
+  if (hit && Date.now() - hit.at < PRICE_CACHE_MS) return json(hit.data);
+
+  const tokens = priceTokens(q);
+  const firstToken = tokens[0] || key;
+  const ceiling = searchCeiling(q, 10);
+  let branded = [];
+  let yearMonth = "";
+  let liveOk = true;
+  let liveError = null;
+  try {
+    const brandList = (await nppaLive("brandComboSearch/" + encodeURIComponent(q)).catch(() => []));
+    const brands = brandList.length ? brandList : await nppaLive("brandComboSearch/" + encodeURIComponent(firstToken));
+    const formList = (await nppaLive("formulationComboSearch/" + encodeURIComponent(q)).catch(() => []));
+    const forms = formList.length ? formList : await nppaLive("formulationComboSearch/" + encodeURIComponent(firstToken));
+
+    const brandIds = [...new Set((brands || []).map(b => String(b.brandId || b.brandid || "")))].filter(Boolean).slice(0, 4);
+    const formIds = [...new Set((forms || []).map(f => String(f.formulationId || f.formulationid || "")))].filter(Boolean).slice(0, 2);
+
+    const [brandResults, formResults] = await Promise.all([
+      Promise.allSettled(brandIds.map(id => nppaLive("brandDataTableNew/" + id + "/0/0"))),
+      Promise.allSettled(formIds.map(id => nppaLive("formulationDataTableNew/" + id + "/0/0")))
+    ]);
+    const rows = [];
+    for (const r of brandResults) if (r.status === "fulfilled") rows.push(...r.value);
+    for (const r of formResults) if (r.status === "fulfilled") rows.push(...r.value);
+    const seen = new Set();
+    for (const raw of rows) {
+      const row = packRow(raw, "NPPA Pharma Sahi Daam");
+      if (!row.name || !(row.mrp > 0 || row.mrpPerUnit > 0)) continue;
+      const k = row.name.toLowerCase() + "|" + row.company.toLowerCase() + "|" + row.packSize.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      branded.push(row);
+      if (!yearMonth && row.yearMonth) yearMonth = row.yearMonth;
+    }
+    branded.sort((a, b) => {
+      const at = tokens.every(t => (a.name + " " + a.composition).toLowerCase().includes(t)) ? 0 : 1;
+      const bt = tokens.every(t => (b.name + " " + b.composition).toLowerCase().includes(t)) ? 0 : 1;
+      return at - bt || a.mrpPerUnit - b.mrpPerUnit || a.name.localeCompare(b.name);
+    });
+    branded = branded.slice(0, 60);
+  } catch (e) {
+    liveOk = false;
+    liveError = "Official NPPA price service did not answer: " + (e && e.message ? e.message : "network error");
+  }
+
+  const data = {
+    ok: true,
+    query: q,
+    live: liveOk,
+    liveError,
+    source: "National Pharmaceutical Pricing Authority (NPPA), Government of India",
+    sourceUrl: NPPA_PORTAL,
+    ceilingSource: NPPA_PRICES.source,
+    orderUrl: NPPA_PRICES.orderUrl,
+    downloadedAt: NPPA_PRICES.downloadedAt,
+    yearMonth,
+    ceiling,
+    branded
+  };
+  if (priceCache.size > 200) priceCache.clear();
+  priceCache.set(key, { at: Date.now(), data });
+  return json(data);
+}
+
 async function handleHealth(){
-  return json({ ok: true, hindsight: !!HINDSIGHT_API_KEY, groq: !!GROQ_API_KEY });
+  return json({ ok: true, hindsight: !!HINDSIGHT_API_KEY, groq: !!GROQ_API_KEY, nppaPrices: NPPA_PRICES.count || 0 });
 }
 
 /* ---------- Main request handler ---------- */
@@ -230,6 +382,8 @@ async function handleRequest(req){
     if (method === "POST" && path === "/api/recall") return await handleRecall(req);
     if (method === "POST" && path === "/api/reflect") return await handleReflect(req);
     if (method === "GET" && path === "/api/bank") return await handleBankInfo(req);
+    if (method === "GET" && path === "/api/medicines") return handleMedicines(req);
+    if (method === "GET" && path === "/api/medicine-price") return await handleMedicinePrice(req);
     if (method === "POST" && path === "/api/baseline") return await handleBaseline(req);
     if (method === "GET" && path === "/api/health") return await handleHealth();
     return json({ error: "Not found." }, 404);
@@ -247,3 +401,4 @@ console.log("Hindsight API key: " + (HINDSIGHT_API_KEY ? "configured" : "NOT con
 console.log("Groq: " + (GROQ_API_KEY ? "configured" : "NOT configured"));
 console.log("Model: " + GROQ_MODEL);
 console.log("Bank: billguard-patient-bank");
+console.log("NPPA ceiling price list: " + (NPPA_PRICES.count || 0) + " formulations");
