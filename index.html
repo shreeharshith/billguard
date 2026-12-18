@@ -88,7 +88,7 @@ const BANK='billguard-patient-bank';
 const SES=(()=>{try{return localStorage.getItem('bg-session')||''}catch(e){return ''}})();
 const KEY='billguard-v1'+(SES?'-'+SES:'');
 let s={tab:'dashboard',items:[],days:'',hosp:'',logs:[],meds:[],aiMode:'memory'};
-let authUser=null,authChecked=false;
+let authUser=null,authChecked=false,bankId='';
 try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(s,JSON.parse(r))}catch(e){}
 s.meds=(s.meds||[]).map(m=>typeof m==='string'?{n:m,times:[]}:m);s.taken=s.taken||{};
 const save=()=>{try{s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -107,8 +107,8 @@ async function api(path,opts){
   return d;
 }
 const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-const remember=text=>post('/retain',{bank:BANK,text,context:'Hospital bill audit'});
-const recallBank=()=>api('/bank?bank='+encodeURIComponent(BANK));
+const remember=text=>post('/retain',{bank:bankId||BANK,text,context:'Hospital bill audit'});
+const recallBank=()=>api('/bank');
 function when(iso){const d=new Date(iso);return iso&&!isNaN(d.getTime())?d.toLocaleString():''}
 
 function audit(){
@@ -312,7 +312,7 @@ async function runAIAudit(){
   try{
     if(withMem){
       await remember('Bill audit ('+new Date().toISOString().slice(0,10)+'): '+input);
-      const d=await post('/reflect',{bank:BANK,query:'Audit this hospital bill for overcharges, duplicate charges and wrong charges. Use what you remember about this patient\'s past bills and hospitals.\n\nBill: '+input});
+      const d=await post('/reflect',{bank:bankId||BANK,query:'Audit this hospital bill for overcharges, duplicate charges and wrong charges. Use what you remember about this patient\'s past bills and hospitals.\n\nBill: '+input});
       out.innerHTML='<span class="badge">With Memory</span> <span class="sub">Saved to Hindsight</span><pre>'+esc(d.response||'No answer yet.')+'</pre><p class="sub">Open Memory to see what was saved.</p>';
     }else{
       const d=await post('/baseline',{query:input});
@@ -328,7 +328,7 @@ async function askMemory(){
   const out=document.getElementById('mem-a');
   out.innerHTML='<p class="sub">Searching memory...</p>';
   try{
-    const d=await post('/reflect',{bank:BANK,query:q});
+    const d=await post('/reflect',{bank:bankId||BANK,query:q});
     out.innerHTML='<span class="badge">From Hindsight Memory</span><pre>'+esc(d.response||'No answer yet.')+'</pre>';
   }catch(e){out.innerHTML='<div class="alert bad">'+esc(e.message||'Could not reach the server.')+'</div>';}
 }
@@ -337,7 +337,7 @@ function renderMemory(){
   document.getElementById('app').innerHTML=`
     <div class="card"><h2>Memory Panel</h2>
     <p class="sub">This is what BillGuard stores in Hindsight. It grows each time you audit a bill.</p>
-    <div class="sum"><div>Total memories<b id="m-total" style="font-size:17px">...</b></div><div>Bank<b style="font-size:13px;word-break:break-all">${esc(BANK)}</b></div></div>
+    <div class="sum"><div>Total memories<b id="m-total" style="font-size:17px">...</b></div><div>Bank<b style="font-size:13px;word-break:break-all">${esc(bankId||'Your personal bank')}</b></div></div>
     <button class="s full" id="m-refresh">Refresh Memory</button></div>
     <div class="card"><h2>Stored Memories</h2><div id="m-list"><p class="sub">Loading...</p></div></div>
     <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
@@ -425,14 +425,14 @@ async function initGoogleSignIn(){
     msg.textContent='Checking your Google account...';msg.style.color='var(--mute)';
     try{
       const d=await post('/auth/google',{credential:response.credential});
-      authUser=d.user;s.user={name:d.user.name,email:d.user.email};s.tab='dashboard';save();
+      authUser=d.user;bankId=d.bankId||'';s.user={name:d.user.name,email:d.user.email};s.tab='dashboard';save();
       updateWho();render();
     }catch(e){msg.textContent='Sign-in failed: '+e.message;msg.style.color='var(--bad)';}
   }});
   google.accounts.id.renderButton(box,{theme:'outline',size:'large',text:'sign_in_with',shape:'rectangular',width:280});
 }
 async function checkAuth(){
-  try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(r.ok){const d=await r.json();authUser=d.user||null;}else authUser=null;}catch(e){authUser=null;}
+  try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(r.ok){const d=await r.json();authUser=d.user||null;bankId=d.bankId||'';}else authUser=null;}catch(e){authUser=null;}
   authChecked=true;updateWho();render();
 }
 function render(){

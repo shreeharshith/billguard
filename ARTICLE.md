@@ -19,7 +19,7 @@ BillGuard is a live web app that checks a hospital bill, explains each suspected
 
 BillGuard uses all three Hindsight operations:
 
-- **Retain**: each AI bill audit and each bill saved from Bill Scan is stored in the Hindsight bank `billguard-patient-bank`.
+- **Retain**: each AI bill audit and each bill saved from Bill Scan is stored in a personal Hindsight bank for that signed-in Google user (`billguard-user-<id>`).
 - **Recall**: the Memory Panel and Home card list what is stored in the bank.
 - **Reflect**: the "With Memory" audit and "Ask Your Memory" call Hindsight Reflect, so answers come from real stored memories.
 

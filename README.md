@@ -87,11 +87,26 @@ Medicine prices in Bill Scan come from the Government of India National Pharmace
 4. **Ask Your Memory**: Ask "What do you remember about my past bills?" → answer built from Hindsight memory.
 5. **Bill Scan**: Add bill items, see overcharge flags, and click **Save this bill to memory**.
 
+## Memory Bank Per User
+
+Each signed-in Google account gets its own Hindsight bank, named `billguard-user-<google id>`. The server builds the bank ID from the signed session, so one user can never read or write another user's bills. One user's bill history stays private and grows across visits.
+
+## Band AI Desktop
+
+This project uses Band AI desktop (https://www.band.ai) during the demo and testing flow. Band AI hosts the project room where teammates and the BillGuard agent talk, and the demo runs through it alongside the live site. See `SUBMISSION.md` for the Band AI evidence checklist.
+
+## Demo Video
+
+The full demo script is in `DEMO_SCRIPT.md`. It shows the problem, Bill Scan, the "Without Memory" baseline, the "With Memory" answer, the Memory Panel, and the second-bill example that proves memory improves advice over time.
+
+Demo video link: **add the public YouTube or Drive link here**
+
 ## Submission Content
 
 - `ARTICLE.md` — article about the project
 - `SOCIAL_POST.md` — social media post
 - `DEMO_SCRIPT.md` — demo video script
+- `SUBMISSION.md` — full requirement checklist and links
 - Live demo: https://billguard-2.onrender.com
 
 ## Hindsight Integration

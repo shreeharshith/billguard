@@ -177,6 +177,10 @@ async function readSession(req){
 function isHttps(req){
   return (req.headers.get("x-forwarded-proto") || "") === "https" || new URL(req.url).protocol === "https:";
 }
+/* Each signed-in Google account gets its own Hindsight bank, so one user never sees another user's bills. */
+function bankFor(sub){
+  return "billguard-user-" + String(sub || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+}
 async function handleAuthConfig(){
   return json({ ok: true, googleClientId: GOOGLE_CLIENT_ID, googleEnabled: !!GOOGLE_CLIENT_ID });
 }
@@ -191,12 +195,12 @@ async function handleAuthGoogle(req){
     return json({ error: "Google sign-in failed: " + (e && e.message ? e.message : "invalid token") }, 401);
   }
   const cookie = await createSessionCookie(user) + (isHttps(req) ? "; Secure" : "");
-  return json({ ok: true, user }, 200, { "Set-Cookie": cookie });
+  return json({ ok: true, user, bankId: bankFor(user.sub) }, 200, { "Set-Cookie": cookie });
 }
 async function handleAuthMe(req){
   const user = await readSession(req);
   if (!user) return json({ error: "Not signed in" }, 401);
-  return json({ ok: true, user });
+  return json({ ok: true, user, bankId: bankFor(user.sub) });
 }
 async function handleAuthLogout(req){
   const cookie = SESSION_COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (isHttps(req) ? "; Secure" : "");
@@ -251,10 +255,10 @@ async function hindsightRequest(method, path, body = null){
 }
 
 /* ---------- Route handlers ---------- */
-async function handleRetain(req){
+async function handleRetain(req, session){
   const body = await req.json().catch(() => null);
-  if (!body || !body.bank || !body.text) return json({ error: "bank and text required" }, 400);
-  const bankId = body.bank;
+  if (!body || !body.text) return json({ error: "text required" }, 400);
+  const bankId = bankFor(session.sub);
 
   // Ensure bank exists
   await hindsightRequest("POST", `/default/banks/${bankId}`);
@@ -280,10 +284,10 @@ async function handleRetain(req){
   });
 }
 
-async function handleRecall(req){
+async function handleRecall(req, session){
   const body = await req.json().catch(() => null);
-  if (!body || !body.bank || !body.query) return json({ error: "bank and query required" }, 400);
-  const bankId = body.bank;
+  if (!body || !body.query) return json({ error: "query required" }, 400);
+  const bankId = bankFor(session.sub);
 
   const result = await hindsightRequest("POST", `/default/banks/${bankId}/memories/recall`, {
     query: body.query,
@@ -302,10 +306,10 @@ async function handleRecall(req){
   });
 }
 
-async function handleReflect(req){
+async function handleReflect(req, session){
   const body = await req.json().catch(() => null);
-  if (!body || !body.bank || !body.query) return json({ error: "bank and query required" }, 400);
-  const bankId = body.bank;
+  if (!body || !body.query) return json({ error: "query required" }, 400);
+  const bankId = bankFor(session.sub);
 
   const result = await hindsightRequest("POST", `/default/banks/${bankId}/reflect`, {
     query: body.query,
@@ -325,9 +329,8 @@ async function handleReflect(req){
   });
 }
 
-async function handleBankInfo(req){
-  const url = new URL(req.url);
-  const bankId = url.searchParams.get("bank") || "billguard-patient-bank";
+async function handleBankInfo(req, session){
+  const bankId = bankFor(session.sub);
 
   // Ensure bank exists
   await hindsightRequest("POST", `/default/banks/${bankId}`);
@@ -534,14 +537,15 @@ async function handleRequest(req){
     if (method === "POST" && path === "/api/auth/google") return await handleAuthGoogle(req);
     if (method === "GET" && path === "/api/auth/me") return await handleAuthMe(req);
     if (method === "POST" && path === "/api/auth/logout") return await handleAuthLogout(req);
+    let session = null;
     if (PROTECTED_ROUTES.has(path)){
-      const session = await readSession(req);
+      session = await readSession(req);
       if (!session) return json({ error: "Sign in with Google first" }, 401);
     }
-    if (method === "POST" && path === "/api/retain") return await handleRetain(req);
-    if (method === "POST" && path === "/api/recall") return await handleRecall(req);
-    if (method === "POST" && path === "/api/reflect") return await handleReflect(req);
-    if (method === "GET" && path === "/api/bank") return await handleBankInfo(req);
+    if (method === "POST" && path === "/api/retain") return await handleRetain(req, session);
+    if (method === "POST" && path === "/api/recall") return await handleRecall(req, session);
+    if (method === "POST" && path === "/api/reflect") return await handleReflect(req, session);
+    if (method === "GET" && path === "/api/bank") return await handleBankInfo(req, session);
     if (method === "GET" && path === "/api/medicines") return handleMedicines(req);
     if (method === "GET" && path === "/api/medicine-price") return await handleMedicinePrice(req);
     if (method === "POST" && path === "/api/baseline") return await handleBaseline(req);
@@ -561,5 +565,5 @@ console.log("Hindsight API key: " + (HINDSIGHT_API_KEY ? "configured" : "NOT con
 console.log("Groq: " + (GROQ_API_KEY ? "configured" : "NOT configured"));
 console.log("Google sign-in: " + (GOOGLE_CLIENT_ID ? "configured" : "NOT configured (set GOOGLE_CLIENT_ID)"));
 console.log("Model: " + GROQ_MODEL);
-console.log("Bank: billguard-patient-bank");
+console.log("Bank: one personal bank per signed-in user (billguard-user-<id>)");
 console.log("NPPA ceiling price list: " + (NPPA_PRICES.count || 0) + " formulations");
