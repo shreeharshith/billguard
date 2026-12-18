@@ -1,13 +1,13 @@
 # Social media post
 
-## LinkedIn / X post
+## LinkedIn / X post (under 800 characters)
 
-Most people cannot tell when a hospital bill is wrong. They pay above MRP for medicines, get charged for extra room days, or pay "service fees" nobody explains.
+Most people cannot tell when a hospital bill is wrong. They pay above MRP, get charged for extra room days, or pay fees nobody explains.
 
-I built BillGuard for the Vectorize Hindsight hackathon: a hospital bill auditor that remembers your bills.
+I built BillGuard: a hospital bill auditor that remembers your bills.
 
 - Scan a bill and see likely overcharges, in plain words
-- Compare the AI audit "Without Memory" vs "With Memory" (Hindsight)
+- Compare the AI audit Without Memory vs With Memory (Hindsight)
 - See everything the agent remembers in a live Memory Panel
 - Call the right official helpline (1915, NPPA, PM-JAY)
 
@@ -18,4 +18,8 @@ Code: https://github.com/shreeharshith/billguard
 
 Built with Hindsight memory, Groq, Bun and Render.
 
-#AI #Hindsight #Vectorize #Hackathon #HealthTech #India
+#AIAgents #Hindsight #AgentMemory #AIMemory #LLM
+
+## First comment (add after publishing)
+
+Here is a link to Hindsight if you want to check it out: https://github.com/vectorize-io/hindsight

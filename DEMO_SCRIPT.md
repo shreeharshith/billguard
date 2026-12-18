@@ -1,56 +1,52 @@
-# Demo video script (90 seconds)
+# Demo video script (3 minutes)
 
-Record your screen at https://billguard-2.onrender.com. Use a microphone. Keep it under 2 minutes.
+Record your screen at https://billguard-2.onrender.com. Use a microphone. Aim for about 3 minutes. Refresh the page once before recording so the app is awake on Render.
 
-## 0:00–0:10 — The problem
+## 0:00-0:30 - Intro
 
-Show the home page.
+Show the home page and the logo.
 
-Say: "Hospital bills are hard to check. Patients pay above MRP, get billed for extra room days, and do not know who to call. BillGuard checks the bill and remembers your history."
+Say: "Hi, I am building BillGuard, a hospital bill auditor that remembers your bills. Hospital bills are hard to check. Patients pay above MRP, get billed for extra room days, and do not know who to call. BillGuard checks the bill and remembers your history."
 
-## 0:15–0:35 — Bill Scan
+## 0:30-1:00 - The problem without memory
 
-Sign in with your Google account (one tap). Click **Scan**, click **Load sample bill**.
+Click Sign in with Google. Click AI Audit. Click Load sample bill. Click Without Memory, then Run AI Audit. Wait for the answer.
 
-Show the flags: Paracetamol above MRP, 3 room days for a 3-day stay, total errors.
+Say: "Without memory, the agent only sees this bill. It gives general advice, like checking the room charge and asking for an itemised bill."
 
-Say: "BillGuard flags prices above MRP and room days higher than the stay. This is a rule-based check, so it is easy to explain."
+## 1:00-1:45 - Bill Scan and save to memory
 
-Click **Save this bill to memory**. Wait for "Saved to Hindsight memory."
+Click Scan. Click Load sample bill. Point at the flags: Paracetamol above MRP, 3 room days for a 3-day stay, total errors. Click Save this bill to memory. Wait for "Saved to Hindsight memory."
 
-## 0:35–0:55 — Without Memory
+Say: "BillGuard flags prices above MRP and room days higher than the stay. This is a rule-based check, so it is easy to explain. Now I save this bill to Hindsight memory."
 
-Click **AI Audit**. Click **Load sample bill**. Click **Without Memory**, then **Run AI Audit**.
+## 1:45-2:15 - With memory
 
-Show the generic answer.
-
-Say: "Without memory, the agent only sees this bill. It gives general advice."
-
-## 0:55–1:15 — With Memory
-
-Click **With Memory**, then **Run AI Audit**.
-
-Show the answer and the "Saved to Hindsight" badge.
+Click AI Audit. Click Load sample bill. Click With Memory, then Run AI Audit. Wait for the answer and the "Saved to Hindsight" badge.
 
 Say: "With memory, BillGuard saves the bill to Hindsight and answers using the patient's past bills. The agent gets smarter with every audit."
 
-## 1:15–1:35 — Memory is visible
+## 2:15-2:45 - Memory is visible
 
-Click **Memory**. Show the memory count and the list of stored memories.
-
-Type "What do you remember about my past bills?" in **Ask Your Memory**, or go back to **AI Audit** and use the Ask Your Memory box. Click **Ask**.
-
-Show the answer built from memory.
+Click Memory. Show the memory count and the list of stored memories. Type "What do you remember about my past bills?" in Ask Your Memory. Click Ask. Wait for the answer.
 
 Say: "Memory is not hidden. The Memory Panel shows everything Hindsight stores, and the agent can recall it later."
 
-## 1:35–1:45 — Close
+## 2:45-3:00 - Close
 
-Say: "BillGuard uses Hindsight retain, recall and reflect. It solves a real problem for patients and families in India. Try it at billguard-2.onrender.com."
+Say: "BillGuard uses Hindsight retain, recall and reflect. It solves a real problem for patients and families. Try it at billguard-2.onrender.com."
 
 ## Recording tips
 
-- Refresh the page once before recording so the app is awake on Render.
-- Use the sample bill so the demo is fast.
+- Increase your terminal and browser font size before recording.
+- Close notifications and unrelated tabs.
 - If the first request is slow, wait. Render free instances sleep and wake in about 30 seconds.
 - Do not edit the video to hide errors. Show real output.
+
+## 5 video title ideas
+
+1. I built a hospital bill auditor that remembers your bills with Hindsight
+2. How I used Hindsight memory to audit hospital bills
+3. Before and after: adding memory to a hospital bill agent
+4. Why per-user memory banks matter for a health app
+5. Retain, recall, reflect: a hospital bill auditor in 3 minutes
