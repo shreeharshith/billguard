@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BillGuard logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17b39b"/>
+      <stop offset="1" stop-color="#0b5f52"/>
+    </linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dcf5ef"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.5"/>
+  <path d="M32 9.5 49 16v13.2c0 9.9-6.4 17.2-17 22.3-10.6-5.1-17-12.4-17-22.3V16L32 9.5z" fill="url(#sh)"/>
+  <path d="M23.5 21h13.6l4.4 4.4V42l-3-1.8-3 1.8-3-1.8-3 1.8-3-1.8-3 1.8V21h0z" fill="#0f7a68" fill-opacity=".10"/>
+  <path d="M23.5 21h13.6l4.4 4.4V42l-3-1.8-3 1.8-3-1.8-3 1.8-3-1.8-3 1.8V21z" fill="none" stroke="#0b5f52" stroke-opacity=".18" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="31.8" y="35.8" text-anchor="middle" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#0b5f52">&#8377;</text>
+  <circle cx="47.5" cy="46.5" r="10.5" fill="#1d9a4c" stroke="#ffffff" stroke-width="2.4"/>
+  <path d="M42.6 46.6l3.4 3.4 6.2-6.4" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

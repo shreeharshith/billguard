@@ -30,6 +30,7 @@ const PROTECTED_ROUTES = new Set(["/api/retain", "/api/recall", "/api/reflect", 
 const INDEX_FILE = new URL("./index.html", import.meta.url);
 const PRIVACY_FILE = new URL("./PRIVACY.md", import.meta.url);
 const PRICES_FILE = new URL("./nppa-ceiling-prices.json", import.meta.url);
+const LOGO_FILE = new URL("./logo.svg", import.meta.url);
 
 /* Render PRIVACY.md as a small public HTML page at /privacy (used for Google OAuth branding). */
 function privacyHtml(md){
@@ -526,6 +527,11 @@ async function handleRequest(req){
     return new Response(privacyHtml(md), {
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }
     });
+  }
+  if (method === "GET" && path === "/logo.svg"){
+    const file = Bun.file(LOGO_FILE);
+    if (!(await file.exists())) return new Response("logo.svg not found", { status: 404 });
+    return new Response(file, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" } });
   }
   if (path === "/favicon.ico") return new Response(null, { status: 204 });
   if (path === "/health") return json({ ok: true });
