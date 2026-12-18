@@ -17,6 +17,15 @@ const HINDSIGHT_URL = process.env.HINDSIGHT_URL || "https://api.hindsight.vector
 const HINDSIGHT_API_KEY = cleanEnv(process.env.HINDSIGHT_API_KEY) || "";
 const GROQ_API_KEY = cleanEnv(process.env.GROQ_API_KEY) || "";
 const GROQ_MODEL = cleanEnv(process.env.GROQ_MODEL) || "openai/gpt-oss-120b";
+const GOOGLE_CLIENT_ID = cleanEnv(process.env.GOOGLE_CLIENT_ID || process.env.GOOGLE_OAUTH_CLIENT_ID || "");
+let SESSION_SECRET = cleanEnv(process.env.SESSION_SECRET || "");
+if (!SESSION_SECRET){
+  SESSION_SECRET = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, "0")).join("");
+  console.warn("SESSION_SECRET is not set. Using a random secret for this run; users must sign in again after a restart.");
+}
+const SESSION_COOKIE = "bg_session";
+const SESSION_DAYS = 7;
+const PROTECTED_ROUTES = new Set(["/api/retain", "/api/recall", "/api/reflect", "/api/bank", "/api/baseline"]);
 
 const INDEX_FILE = new URL("./index.html", import.meta.url);
 const PRICES_FILE = new URL("./nppa-ceiling-prices.json", import.meta.url);
@@ -41,10 +50,10 @@ const HINDSIGHT_BASE = HINDSIGHT_URL.replace(/\/+$/, "") + "/v1";
 
 /* ---------- Small helpers ---------- */
 function nowIso(){ return new Date().toISOString(); }
-function json(data, status){
+function json(data, status, extraHeaders){
   return new Response(JSON.stringify(data), {
     status: status || 200,
-    headers: corsHeaders({ "Content-Type": "application/json; charset=utf-8" })
+    headers: corsHeaders(Object.assign({ "Content-Type": "application/json; charset=utf-8" }, extraHeaders || {}))
   });
 }
 function corsHeaders(extra){
@@ -58,6 +67,121 @@ function esc(v){
   return String(v == null ? "" : v)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+/* ---------- Google sign-in and signed session cookies ---------- */
+async function googleKeys(){
+  const res = await fetch("https://www.googleapis.com/oauth2/v3/certs", { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error("Could not fetch Google signing keys");
+  const data = await res.json();
+  if (!data || !Array.isArray(data.keys)) throw new Error("Bad Google signing keys response");
+  return data.keys;
+}
+async function verifyGoogleIdToken(credential){
+  if (!GOOGLE_CLIENT_ID) throw new Error("Google sign-in is not configured yet (GOOGLE_CLIENT_ID is missing)");
+  const parts = String(credential || "").split(".");
+  if (parts.length !== 3) throw new Error("Invalid Google token");
+  let header, payload;
+  try {
+    header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  } catch {
+    throw new Error("Invalid Google token");
+  }
+  if (header.alg !== "RS256") throw new Error("Unexpected token algorithm");
+  const keys = await googleKeys();
+  const jwk = keys.find(k => k.kid === header.kid);
+  if (!jwk) throw new Error("Google signing key not found");
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: jwk.alg || "RS256", ext: true },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+  const valid = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    Buffer.from(parts[2], "base64url"),
+    new TextEncoder().encode(parts[0] + "." + parts[1])
+  );
+  if (!valid) throw new Error("Google token signature is invalid");
+  const now = Math.floor(Date.now() / 1000);
+  if (typeof payload.exp !== "number" || payload.exp <= now) throw new Error("Google token expired");
+  const iss = payload.iss;
+  if (iss !== "https://accounts.google.com" && iss !== "accounts.google.com") throw new Error("Unexpected token issuer");
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!aud.includes(GOOGLE_CLIENT_ID)) throw new Error("This Google token was not issued for BillGuard");
+  if (!(payload.email_verified === true || payload.email_verified === "true")) throw new Error("Google email is not verified");
+  if (!payload.email || !payload.sub) throw new Error("Google account has no email");
+  return {
+    sub: String(payload.sub),
+    email: String(payload.email),
+    name: String(payload.name || String(payload.email).split("@")[0]),
+    picture: String(payload.picture || "")
+  };
+}
+async function sessionSign(data){
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return Buffer.from(sig).toString("base64url");
+}
+async function createSessionCookie(user){
+  const payload = Buffer.from(JSON.stringify({
+    sub: user.sub, email: user.email, name: user.name, picture: user.picture,
+    exp: Date.now() + SESSION_DAYS * 86400000
+  })).toString("base64url");
+  const token = payload + "." + await sessionSign(payload);
+  return SESSION_COOKIE + "=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + (SESSION_DAYS * 86400);
+}
+async function readSession(req){
+  const cookie = req.headers.get("cookie") || "";
+  const m = cookie.match(new RegExp("(?:^|;\\s*)" + SESSION_COOKIE + "=([^;]+)"));
+  if (!m) return null;
+  const raw = m[1];
+  const dot = raw.lastIndexOf(".");
+  if (dot < 1) return null;
+  const payload = raw.slice(0, dot), sig = raw.slice(dot + 1);
+  const expect = await sessionSign(payload);
+  if (sig.length !== expect.length) return null;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ expect.charCodeAt(i);
+  if (diff !== 0) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!data || !data.sub || !data.exp || data.exp < Date.now()) return null;
+    return { sub: data.sub, email: data.email, name: data.name, picture: data.picture };
+  } catch {
+    return null;
+  }
+}
+function isHttps(req){
+  return (req.headers.get("x-forwarded-proto") || "") === "https" || new URL(req.url).protocol === "https:";
+}
+async function handleAuthConfig(){
+  return json({ ok: true, googleClientId: GOOGLE_CLIENT_ID, googleEnabled: !!GOOGLE_CLIENT_ID });
+}
+async function handleAuthGoogle(req){
+  const body = await req.json().catch(() => null);
+  if (!body || !body.credential) return json({ error: "Google credential required" }, 400);
+  let user;
+  try {
+    user = await verifyGoogleIdToken(body.credential);
+  } catch (e) {
+    console.error("[auth/google]", e && e.message);
+    return json({ error: "Google sign-in failed: " + (e && e.message ? e.message : "invalid token") }, 401);
+  }
+  const cookie = await createSessionCookie(user) + (isHttps(req) ? "; Secure" : "");
+  return json({ ok: true, user }, 200, { "Set-Cookie": cookie });
+}
+async function handleAuthMe(req){
+  const user = await readSession(req);
+  if (!user) return json({ error: "Not signed in" }, 401);
+  return json({ ok: true, user });
+}
+async function handleAuthLogout(req){
+  const cookie = SESSION_COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (isHttps(req) ? "; Secure" : "");
+  return json({ ok: true }, 200, { "Set-Cookie": cookie });
 }
 
 /* ---------- Groq LLM (for "without memory" baseline) ---------- */
@@ -357,7 +481,7 @@ async function handleMedicinePrice(req){
 }
 
 async function handleHealth(){
-  return json({ ok: true, hindsight: !!HINDSIGHT_API_KEY, groq: !!GROQ_API_KEY, nppaPrices: NPPA_PRICES.count || 0 });
+  return json({ ok: true, hindsight: !!HINDSIGHT_API_KEY, groq: !!GROQ_API_KEY, googleAuth: !!GOOGLE_CLIENT_ID, nppaPrices: NPPA_PRICES.count || 0 });
 }
 
 /* ---------- Main request handler ---------- */
@@ -381,6 +505,14 @@ async function handleRequest(req){
   if (!path.startsWith("/api/")) return json({ error: "Not found." }, 404);
 
   try {
+    if (method === "GET" && path === "/api/auth/config") return await handleAuthConfig();
+    if (method === "POST" && path === "/api/auth/google") return await handleAuthGoogle(req);
+    if (method === "GET" && path === "/api/auth/me") return await handleAuthMe(req);
+    if (method === "POST" && path === "/api/auth/logout") return await handleAuthLogout(req);
+    if (PROTECTED_ROUTES.has(path)){
+      const session = await readSession(req);
+      if (!session) return json({ error: "Sign in with Google first" }, 401);
+    }
     if (method === "POST" && path === "/api/retain") return await handleRetain(req);
     if (method === "POST" && path === "/api/recall") return await handleRecall(req);
     if (method === "POST" && path === "/api/reflect") return await handleReflect(req);
@@ -402,6 +534,7 @@ console.log("BillGuard Agent server running on http://" + HOST + ":" + PORT);
 console.log("Hindsight base: " + HINDSIGHT_URL);
 console.log("Hindsight API key: " + (HINDSIGHT_API_KEY ? "configured" : "NOT configured"));
 console.log("Groq: " + (GROQ_API_KEY ? "configured" : "NOT configured"));
+console.log("Google sign-in: " + (GOOGLE_CLIENT_ID ? "configured" : "NOT configured (set GOOGLE_CLIENT_ID)"));
 console.log("Model: " + GROQ_MODEL);
 console.log("Bank: billguard-patient-bank");
 console.log("NPPA ceiling price list: " + (NPPA_PRICES.count || 0) + " formulations");

@@ -33,12 +33,33 @@ Open `http://127.0.0.1:3000`.
 | `HINDSIGHT_API_KEY` | Your Hindsight API key from https://ui.hindsight.vectorize.io |
 | `GROQ_API_KEY` | Your Groq API key from https://console.groq.com/keys |
 | `GROQ_MODEL` | Groq model to use (default: openai/gpt-oss-120b) |
+| `GOOGLE_CLIENT_ID` | Google OAuth 2.0 Web client ID for "Sign in with Google" |
+| `SESSION_SECRET` | Long random text used to sign login session cookies |
 | `PORT` | Server port (default: 3000) |
+
+## Google Sign-In (Gmail)
+
+The login page uses Google Identity Services. Only verified Google accounts can sign in. The server checks the Google ID token signature, issuer, audience and expiry before it creates a signed, HttpOnly session cookie.
+
+Setup:
+
+1. Open https://console.cloud.google.com/apis/credentials and create (or pick) a project.
+2. If asked, configure the OAuth consent screen (External, app name BillGuard, your email).
+3. Click **Create credentials** → **OAuth client ID** → **Web application**.
+4. Under **Authorized JavaScript origins** add `https://billguard-2.onrender.com` and `http://localhost:3000`.
+5. Copy the client ID (it ends with `.apps.googleusercontent.com`).
+6. In Render: service → **Environment** → add `GOOGLE_CLIENT_ID` and `SESSION_SECRET` (any long random text), then save.
+
+API endpoints `/api/retain`, `/api/recall`, `/api/reflect`, `/api/bank` and `/api/baseline` need a signed-in session. Price and health endpoints stay public.
 
 ## API Endpoints
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/api/auth/config` | Public Google client ID for the login button |
+| POST | `/api/auth/google` | Verify a Google ID token and set the session cookie |
+| GET | `/api/auth/me` | Current signed-in user |
+| POST | `/api/auth/logout` | Clear the session cookie |
 | POST | `/api/retain` | Store a bill audit memory in Hindsight |
 | POST | `/api/recall` | Search memories by query |
 | POST | `/api/reflect` | Get AI audit advice based on stored memories |

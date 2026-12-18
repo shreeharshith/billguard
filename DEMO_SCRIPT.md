@@ -10,7 +10,7 @@ Say: "Hospital bills are hard to check. Patients pay above MRP, get billed for e
 
 ## 0:15–0:35 — Bill Scan
 
-Sign in with any email. Click **Scan**, click **Load sample bill**.
+Sign in with your Google account (one tap). Click **Scan**, click **Load sample bill**.
 
 Show the flags: Paracetamol above MRP, 3 room days for a 3-day stay, total errors.
 

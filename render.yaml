@@ -10,3 +10,5 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY}
       HINDSIGHT_URL: https://api.hindsight.vectorize.io
       GROQ_MODEL: openai/gpt-oss-120b
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      SESSION_SECRET: ${SESSION_SECRET}

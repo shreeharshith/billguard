@@ -47,7 +47,7 @@ Overcharging in hospital bills is a real problem that families face at a stressf
 
 ## Try it
 
-1. Open https://billguard-2.onrender.com and sign in with any email.
+1. Open https://billguard-2.onrender.com and sign in with your Google (Gmail) account.
 2. Open **AI Audit**, click **Load sample bill**, run it in **Without Memory** mode.
 3. Switch to **With Memory** and run it again. The bill is saved to Hindsight.
 4. Open **Memory** to see the stored memories. Ask a follow-up in **Ask Your Memory**.

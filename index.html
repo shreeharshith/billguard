@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BillGuard: Hospital bill auditor</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#f3f7f5;--card:#fff;--ink:#14302b;--mute:#5d726d;--line:#d6e2de;--pri:#0f6b5c;--pripale:#dff0ec;--bad:#b3261e;--badpale:#fbe4e1;--ok:#1d7a3a;--okpale:#e1f3e6;--warn:#8a5a00;--warnpale:#fcefd0;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -70,6 +71,7 @@ nav button[aria-current="true"]{color:var(--pri);box-shadow:inset 0 3px 0 var(--
 </head>
 <body>
 <header><div><h1>BillGuard</h1><p>Check your hospital bill, remember your history, reach the right helpline.</p></div><button class="g" id="big" aria-label="Larger text" aria-pressed="false" style="margin-left:auto;font-size:18px;border:1px solid var(--line);flex:0 0 auto">A+</button></header>
+<div id="who" style="padding:0 16px;font-size:13px;color:var(--mute)"></div>
 <div id="due" aria-live="assertive"></div>
 <main id="app"></main>
 <nav id="nav">
@@ -86,6 +88,7 @@ const BANK='billguard-patient-bank';
 const SES=(()=>{try{return localStorage.getItem('bg-session')||''}catch(e){return ''}})();
 const KEY='billguard-v1'+(SES?'-'+SES:'');
 let s={tab:'dashboard',items:[],days:'',hosp:'',logs:[],meds:[],aiMode:'memory'};
+let authUser=null,authChecked=false;
 try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(s,JSON.parse(r))}catch(e){}
 s.meds=(s.meds||[]).map(m=>typeof m==='string'?{n:m,times:[]}:m);s.taken=s.taken||{};
 const save=()=>{try{s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -95,8 +98,11 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---------- API helpers (Hindsight memory + Groq baseline) ---------- */
 async function api(path,opts){
-  const r=await fetch('/api'+path,opts);
+  const r=await fetch('/api'+path,Object.assign({credentials:'same-origin'},opts||{}));
   const d=await r.json().catch(()=>({}));
+  if(r.status===401&&!path.startsWith('/auth/')){
+    authUser=null;authChecked=true;updateWho();render();
+  }
   if(!r.ok)throw new Error(d.error||('Server error '+r.status));
   return d;
 }
@@ -138,6 +144,7 @@ function helplines(){return `<div class="help"><h2>Official helplines</h2>
 <p class="note">This app cannot place the complaint for you. Tap a number to call from your phone. Numbers can change, so confirm on the official website if a call does not connect.</p></div>`}
 
 function showSection(tab){
+  if(!authChecked||!authUser)return;
   s.tab=tab;
   document.querySelectorAll('#nav button').forEach(b=>{
     b.setAttribute('aria-current', b.dataset.tab===tab?'true':'false');
@@ -387,34 +394,51 @@ function renderInsurance(){
     <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
 }
 
+function updateWho(){
+  const w=document.getElementById('who');
+  if(!w)return;
+  if(!authUser){w.innerHTML='';return;}
+  w.innerHTML=`Signed in as <b>${esc(authUser.email)}</b> <button class="g" id="logout" type="button" style="border:1px solid var(--line);padding:3px 8px">Sign out</button>`;
+  document.getElementById('logout').addEventListener('click',signOut);
+}
+async function signOut(){
+  try{await fetch('/api/auth/logout',{method:'POST'});}catch(e){}
+  authUser=null;s.tab='dashboard';save();updateWho();render();
+}
+function renderLogin(){
+  document.getElementById('app').innerHTML=`<div class="card"><h2>Welcome to BillGuard</h2>
+  <p class="sub">Sign in with your Google (Gmail) account to check your bills and keep your Hindsight memory history.</p>
+  <div id="google-btn" style="display:flex;justify-content:center;margin:14px 0"></div>
+  <p class="sub" id="auth-msg"></p>
+  <p class="note">Only verified Google accounts can sign in. BillGuard uses your name, email and photo from Google. It cannot read your Gmail messages or your password.</p></div>`;
+  initGoogleSignIn();
+}
+async function initGoogleSignIn(){
+  const box=document.getElementById('google-btn'),msg=document.getElementById('auth-msg');
+  if(!box)return;
+  let cfg;
+  try{cfg=await api('/auth/config');}catch(e){msg.textContent='Could not load sign-in settings: '+e.message;return;}
+  if(!cfg.googleClientId){msg.textContent='Google sign-in is not set up yet. Add GOOGLE_CLIENT_ID in the server settings.';return;}
+  for(let i=0;i<60&&!(window.google&&google.accounts&&google.accounts.id);i++)await new Promise(r=>setTimeout(r,200));
+  if(!(window.google&&google.accounts&&google.accounts.id)){msg.textContent='Google sign-in library did not load. Check your internet connection and try again.';return;}
+  google.accounts.id.initialize({client_id:cfg.googleClientId,callback:async response=>{
+    msg.textContent='Checking your Google account...';msg.style.color='var(--mute)';
+    try{
+      const d=await post('/auth/google',{credential:response.credential});
+      authUser=d.user;s.user={name:d.user.name,email:d.user.email};s.tab='dashboard';save();
+      updateWho();render();
+    }catch(e){msg.textContent='Sign-in failed: '+e.message;msg.style.color='var(--bad)';}
+  }});
+  google.accounts.id.renderButton(box,{theme:'outline',size:'large',text:'sign_in_with',shape:'rectangular',width:280});
+}
+async function checkAuth(){
+  try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(r.ok){const d=await r.json();authUser=d.user||null;}else authUser=null;}catch(e){authUser=null;}
+  authChecked=true;updateWho();render();
+}
 function render(){
-  const loggedIn=localStorage.getItem('bg-logged-in');
-  if(!loggedIn){
-    document.getElementById('app').innerHTML=`<div class="card"><h2>Welcome to BillGuard</h2><p class="sub">Sign in to keep your bills and your Hindsight memory history.</p>
-    <label for="login-email">Email address</label><input id="login-email" type="email" placeholder="you@example.com" value="${esc(localStorage.getItem('bg-email')||'')}">
-    <label for="login-password">Password</label><input id="login-password" type="password" placeholder="Enter password">
-    <button class="full" id="login-btn">Sign In</button>
-    <button class="s full" id="create-account-btn">Create Account</button>
-    <p class="note">Demo mode: use any email and password to sign in.</p>
-    <div id="login-error" class="sub" style="color:var(--bad);display:none;"></div></div>`;
-    const go=()=>{
-      const email=document.getElementById('login-email').value.trim();
-      const pass=document.getElementById('login-password').value;
-      const errEl=document.getElementById('login-error');
-      if(!email||!email.includes('@')){errEl.textContent='Enter a valid email address';errEl.style.display='block';return;}
-      if(!pass){errEl.textContent='Enter a password';errEl.style.display='block';return;}
-      localStorage.setItem('bg-logged-in','true');
-      localStorage.setItem('bg-email',email);
-      s.user={name:email.split('@')[0],email:email};
-      s.tab='dashboard';
-      save();
-      render();
-    };
-    document.getElementById('login-btn').addEventListener('click',go);
-    document.getElementById('create-account-btn').addEventListener('click',go);
-    return;
-  }
-  if(!s.user){s.user={name:localStorage.getItem('bg-email')||'User',email:localStorage.getItem('bg-email')||''};}
+  if(!authChecked){document.getElementById('app').innerHTML='<div class="card"><p class="sub">Checking sign-in...</p></div>';return;}
+  if(!authUser){renderLogin();return;}
+  s.user={name:authUser.name,email:authUser.email};
   if(s.tab==='dashboard'||!s.tab)renderDashboard();
   else if(s.tab==='scan')renderScan();
   else if(s.tab==='ai')renderAI();
@@ -423,7 +447,7 @@ function render(){
   else if(s.tab==='insurance')renderInsurance();
 }
 
-render();
+checkAuth();
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.tab)));
 </script>
 </body>
