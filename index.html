@@ -25,6 +25,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 14px;background:var(--pri);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 button.s{background:var(--pripale);color:var(--pri)}
 button.g{background:transparent;color:var(--mute);padding:6px 8px;font-weight:500}
+button:disabled{opacity:.55;cursor:default}
 .full{width:100%;margin-top:10px}
 .item{border-top:1px solid var(--line);padding:10px 0}
 .item:first-of-type{border-top:0}
@@ -39,51 +40,24 @@ button.g{background:transparent;color:var(--mute);padding:6px 8px;font-weight:50
 .help a.btn{display:block;margin:8px 0;text-align:left}
 .help small{display:block;font-weight:400;opacity:.85}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;max-width:640px;margin:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:12px 4px;font-size:13px}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:12px 2px;font-size:12px}
 nav button[aria-current="true"]{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
-pre{white-space:pre-wrap;font:13px/1.5 inherit;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0}
+pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0;word-break:break-word}
 .note{font-size:12.5px;color:var(--mute);margin-top:10px}
-svg{width:100%;height:auto;display:block}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.sheet{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
-.sheet p{margin:6px 0 4px}
-#due{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding:0 16px}
-.dose{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--warnpale);color:var(--warn);border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin:8px 0}
-.dose button{padding:8px 14px}
 .msg{padding:9px 12px;border-radius:12px;margin:6px 0;max-width:90%;white-space:pre-wrap}
-.msg.user{background:var(--pripale);margin-left:auto}
-.msg.assistant{background:var(--bg);border:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mem-item{border-top:1px solid var(--line);padding:10px 0}
+.mem-item:first-child{border-top:0}
+.mem-item p{margin:4px 0 0;font-size:14px}
 .flash-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:8px 0;cursor:pointer;transition:all .2s}
 .flash-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .flash-card h3{margin:0 0 4px;font-size:16px}
 .flash-card p{margin:0;font-size:13px;color:var(--mute)}
 .flash-card .icon{font-size:24px;margin-bottom:8px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html:root:root{--bg:#0c1210;--card:#16211d;--ink:#eef5f1;--mute:#9bb0a8;--line:#28392f;--pri:#ffb84d;--pripale:#2d2412;--bad:#ff8f84;--badpale:#3a1e1b;--ok:#7be0a0;--okpale:#143323;--warn:#ffd27a;--warnpale:#33290f;color-scheme:dark}
-body{background:radial-gradient(800px 380px at 90% -60px,#33250a 0,transparent 62%),radial-gradient(700px 420px at -10% 0,#0e3d34 0,transparent 58%),var(--bg);background-attachment:fixed}
-header{padding:20px 16px 10px;display:flex;align-items:center;gap:12px}
-h1{font-size:27px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#ffd27a,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),var(--card);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
-button,.btn{box-shadow:0 4px 16px rgba(255,184,77,.22)}
-button.s,button.g,nav button,.chips button.s{box-shadow:none}
-button.s{background:var(--pripale);color:var(--pri);border:1px solid rgba(255,184,77,.35)}
-nav{background:rgba(22,33,29,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.wcard{background:var(--card);border:1px solid var(--line);border-radius:26px;max-width:380px;margin:16px;padding:18px 18px 12px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.bubble{background:var(--pripale);border:1px solid var(--pri);border-radius:18px;padding:12px 14px;margin:4px 0 12px;text-align:left}
-@media (prefers-reduced-motion:reduce){.wave,.bob,.tw,.mas,.mas *{animation:none!important}}
-#agent{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;height:64vh;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;z-index:40;display:none;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -12px 40px rgba(0,0,0,.55)}
-#agent.open{display:flex}
-.ah{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.ah>div{flex:1}
-#alog{flex:1;overflow:auto;padding:8px 14px}
-.arow{display:flex;gap:8px;padding:8px 14px 12px}
-#agent .chips{padding:0 14px;margin:4px 0}
-.chips button{padding:8px 12px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) main button:not(.s):not(.g),:root:not([data-theme="light"]) #due button,:root:not([data-theme="light"]) .sheet button:not(.s){color:#06201b}}
-:root[data-theme="dark"] main button:not(.s):not(.g),:root[data-theme="dark"] #due button{color:#06201b}
-
-/* light, friendly theme */
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--pripale);color:var(--pri)}
 html:root:root{--bg:#f5f9f8;--card:#ffffff;--ink:#17332e;--mute:#5a6f69;--line:#dce7e3;--pri:#0f7a68;--pripale:#e3f4f0;--bad:#b3261e;--badpale:#fde8e6;--ok:#1d7a3a;--okpale:#e3f5e8;--warn:#8a5a00;--warnpale:#fdf1d3;color-scheme:light}
 body{background:linear-gradient(180deg,#e9f6f2 0,var(--bg) 260px) fixed}
 .card{background:var(--card);box-shadow:0 2px 10px rgba(15,90,75,.08);border-radius:16px}
@@ -95,26 +69,40 @@ nav button[aria-current="true"]{color:var(--pri);box-shadow:inset 0 3px 0 var(--
 </style>
 </head>
 <body>
-<header><span id="hface" aria-hidden="true"></span><div><h1>BillGuard</h1><p>Check your hospital bill, track recovery, reach the right helpline.</p></div><button class="g" id="big" aria-label="Larger text" aria-pressed="false" style="margin-left:auto;font-size:18px;border:1px solid var(--line);flex:0 0 auto">A+</button></header>
+<header><div><h1>BillGuard</h1><p>Check your hospital bill, remember your history, reach the right helpline.</p></div><button class="g" id="big" aria-label="Larger text" aria-pressed="false" style="margin-left:auto;font-size:18px;border:1px solid var(--line);flex:0 0 auto">A+</button></header>
 <div id="due" aria-live="assertive"></div>
 <main id="app"></main>
 <nav id="nav">
-  <button data-tab="dashboard" aria-current="true">Dashboard</button>
-  <button data-tab="scan">Bill Scan</button>
+  <button data-tab="dashboard" aria-current="true">Home</button>
+  <button data-tab="scan">Scan</button>
   <button data-tab="ai">AI Audit</button>
+  <button data-tab="memory">Memory</button>
   <button data-tab="helpline">Helpline</button>
   <button data-tab="insurance">Insurance</button>
 </nav>
 
 <script>
+const BANK='billguard-patient-bank';
 const SES=(()=>{try{return localStorage.getItem('bg-session')||''}catch(e){return ''}})();
 const KEY='billguard-v1'+(SES?'-'+SES:'');
-let s={tab:'dashboard',items:[],days:'',hosp:'',logs:[],meds:[]};
+let s={tab:'dashboard',items:[],days:'',hosp:'',logs:[],meds:[],aiMode:'memory'};
 try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(s,JSON.parse(r))}catch(e){}
 s.meds=(s.meds||[]).map(m=>typeof m==='string'?{n:m,times:[]}:m);s.taken=s.taken||{};
 const save=()=>{try{s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- API helpers (Hindsight memory + Groq baseline) ---------- */
+async function api(path,opts){
+  const r=await fetch('/api'+path,opts);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('Server error '+r.status));
+  return d;
+}
+const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const remember=text=>post('/retain',{bank:BANK,text,context:'Hospital bill audit'});
+const recallBank=()=>api('/bank?bank='+encodeURIComponent(BANK));
+function when(iso){const d=new Date(iso);return iso&&!isNaN(d.getTime())?d.toLocaleString():''}
 
 function audit(){
   const seen={};let sure=0,ask=0,total=0,flagged=0;const d=parseFloat(s.days);
@@ -135,7 +123,13 @@ function audit(){
   return{out,excess:sure+ask,sure,ask,total,flagged};
 }
 
-function helplines(){return `<div class="card help"><h2>Official helplines</h2>
+function billSummary(){
+  const a=audit();
+  const lines=s.items.map(it=>it.name+' x'+it.qty+' at ₹'+it.rate+(it.mrp?' (MRP ₹'+it.mrp+')':''));
+  return 'Hospital: '+(s.hosp||'not given')+'. Stay: '+(s.days||'not given')+' days. Bill total: ₹'+Math.round(a.total)+'. Items: '+lines.join('; ')+'.';
+}
+
+function helplines(){return `<div class="help"><h2>Official helplines</h2>
 <a class="btn" href="tel:1915">National Consumer Helpline: 1915<small>Overcharging, billing disputes, refunds. Also 1800-11-4000.</small></a>
 <a class="btn" href="tel:1800111255">NPPA Pharma Sahyog: 1800-111-255<small>Medicines sold above the ceiling price or MRP.</small></a>
 <a class="btn" href="tel:14555">Ayushman Bharat (PM-JAY): 14555<small>If you are a scheme beneficiary and were asked to pay.</small></a>
@@ -156,19 +150,37 @@ function renderDashboard(){
     <div class="card"><h2>Summary Stats</h2>
     <div class="sum"><div>Bill total<b style="font-size:17px">${inr(a.total)}</b></div><div>Likely errors<b style="font-size:17px;color:${a.sure>0?'var(--bad)':'var(--ok)'}">${inr(a.sure)}</b></div><div>Worth asking<b style="font-size:17px;color:${a.ask>0?'var(--warn)':'var(--ok)'}">${inr(a.ask)}</b></div></div>
     <p class="sub">${a.flagged} of ${s.items.length} items flagged for review.</p></div>
+    <div class="card"><h2>Hindsight Memory</h2>
+      <div class="sum"><div>Memories stored<b id="mem-count" style="font-size:17px">...</b></div><div>Status<b id="mem-status" style="font-size:17px">...</b></div></div>
+      <div id="mem-latest" class="sub" style="margin-top:8px">Loading your memory bank...</div>
+      <button class="s full" onclick="showSection('memory')">Open Memory Panel</button></div>
     <h2>Quick Access</h2>
     <div class="grid-2">
-      <div class="flash-card" onclick="showSection('scan')"><div class="icon">📷</div><h3>Bill Scan</h3><p>Upload and analyze hospital bills</p></div>
-      <div class="flash-card" onclick="showSection('ai')"><div class="icon">🤖</div><h3>AI Audit</h3><p>AI-powered bill analysis</p></div>
+      <div class="flash-card" onclick="showSection('scan')"><div class="icon">📷</div><h3>Bill Scan</h3><p>Check bill items for errors</p></div>
+      <div class="flash-card" onclick="showSection('ai')"><div class="icon">🤖</div><h3>AI Audit</h3><p>Compare with and without memory</p></div>
+      <div class="flash-card" onclick="showSection('memory')"><div class="icon">🧠</div><h3>Memory</h3><p>See what BillGuard remembers</p></div>
       <div class="flash-card" onclick="showSection('helpline')"><div class="icon">📞</div><h3>Helpline</h3><p>Report overcharges to government</p></div>
-      <div class="flash-card" onclick="showSection('insurance')"><div class="icon">🛡️</div><h3>Insurance</h3><p>Coverage guide</p></div>
     </div>
     <div class="card"><h2>Recent Bills</h2>
-    ${s.items.map((it,i)=>`<div class="item"><div class="top"><span>#${i+1}</span><span>${inr(it.amt)}</span></div><div class="sub">${it.qty} × ${inr(it.rate)}${it.mrp?' · MRP '+inr(it.mrp):''}</div></div>`).join('')}
-    ${s.items.length?'':'<p class="sub">No bills yet. Add a bill above.</p>'}</div>
-    <div class="card"><h2>Activity Log</h2>
-    ${s.logs.map(l=>`<div class="item"><span>${new Date(l.d).toLocaleString()}</span><span class="${l.sev==='Severe'?'bad':l.sev==='Moderate'?'warn':'ok'}">${l.sev||''}</span></div>`).join('')}
-    ${s.logs.length?'':'<p class="sub">No activity yet.</p>'}</div>`;
+    ${s.items.map((it,i)=>`<div class="item"><div class="top"><span>#${i+1} ${esc(it.name)}</span><span>${inr(it.qty*it.rate)}</span></div><div class="sub">${it.qty} × ${inr(it.rate)}${it.mrp?' · MRP '+inr(it.mrp):''}</div></div>`).join('')}
+    ${s.items.length?'':'<p class="sub">No bills yet. Add a bill in Scan.</p>'}</div>`;
+  loadDashMemory();
+}
+
+async function loadDashMemory(){
+  const c=document.getElementById('mem-count'),st=document.getElementById('mem-status'),lt=document.getElementById('mem-latest');
+  if(!c)return;
+  try{
+    const d=await recallBank();
+    c.textContent=d.totalMemories||0;
+    st.textContent='Connected';
+    st.style.color='var(--ok)';
+    const m=(d.memories||[]).slice(0,2);
+    lt.innerHTML=m.length?m.map(x=>`<div class="item"><b>${esc(x.text)}</b><div class="sub">${esc(when(x.createdAt))}</div></div>`).join(''):'No memories yet. Run an AI Audit to save your first bill.';
+  }catch(e){
+    c.textContent='0';st.textContent='Offline';st.style.color='var(--bad)';
+    lt.textContent='Could not load memory: '+e.message;
+  }
 }
 
 function renderScan(){
@@ -176,7 +188,7 @@ function renderScan(){
   document.getElementById('app').innerHTML=`
     <div class="card"><h2>Bill Scan</h2>
     <p class="sub">Enter your hospital bill details to check for overcharges.</p>
-    <div class="row"><div><label for="hosp">Hospital name</label><input id="hosp" placeholder="e.g. City Care Hospital"></div><div><label for="days">Days you stayed</label><input id="days" type="number" min="0" placeholder="e.g. 3"></div></div>
+    <div class="row"><div><label for="hosp">Hospital name</label><input id="hosp" placeholder="e.g. City Care Hospital" value="${esc(s.hosp)}"></div><div><label for="days">Days you stayed</label><input id="days" type="number" min="0" placeholder="e.g. 3" value="${esc(s.days)}"></div></div>
     <label for="n">Item name</label><input id="n" placeholder="e.g. Paracetamol 500mg">
     <div class="row"><div><label for="q">Qty</label><input id="q" type="number" min="1" value="1"></div><div><label for="r">Rate charged per unit (₹)</label><input id="r" type="number" min="0" step="0.01"></div></div>
     <label for="mrp">MRP on the strip (₹ per unit, medicines only, optional)</label><input id="mrp" type="number" min="0" step="0.01">
@@ -185,42 +197,126 @@ function renderScan(){
     ${s.items.length?`<div class="card"><h2>Audit result</h2><div class="sum" style="grid-template-columns:repeat(3,1fr)"><div>Bill total<b style="font-size:17px">${inr(a.total)}</b></div><div>Likely errors<b style="font-size:17px;color:${a.sure>0?'var(--bad)':'var(--ok)'}">${inr(a.sure)}</b></div><div>Worth asking<b style="font-size:17px;color:${a.ask>0?'var(--warn)':'var(--ok)'}">${inr(a.ask)}</b></div></div>
     <p class="sub">${a.flagged} of ${s.items.length} items flagged for review.</p>
     ${a.out.map((o,i)=>`<div class="item"><div class="top"><span>${esc(o.it.name)}</span><span>${inr(o.amt)}</span></div><div class="sub">${o.it.qty} × ${inr(o.it.rate)}${o.it.mrp?' · MRP '+inr(o.it.mrp):''}</div>${o.f.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}<div><button class="g" data-ed="${i}">Edit</button><button class="g" data-del="${i}">Remove</button></div></div>`).join('')}
+    <button class="s full" id="save-mem">Save this bill to memory</button>
+    <p class="sub" id="save-msg"></p>
     </div>
     ${a.excess>0?`<div class="alert bad"><b>${a.sure>0?inr(a.sure)+' looks wrongly charged'+(a.ask>0?' and '+inr(a.ask)+' is worth questioning':''):inr(a.ask)+' is worth questioning'}.</b> Step 1: send the letter below to the hospital. Step 2: if they do not fix it, call the helpline.</div>`:''}
     <p class="note">Built-in prices are approximate typical maximums, not the official NPPA or CGHS lists. Flags are for review, not proof.</p>`:''}
-    <button class="full" onclick="showSection('dashboard')">Back to Dashboard</button>`;
+    <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
   document.getElementById('add')?.addEventListener('click',()=>{
     const name=document.getElementById('n').value.trim();
     const qty=+document.getElementById('q').value||1;
     const rate=+document.getElementById('r').value||0;
     const mrp=+document.getElementById('mrp').value||0;
-    if(name&&rate>0){s.items.push({name,qty,rate,mrp});save();renderScan();}
+    if(name&&rate>0){s.items.push({name,qty,rate,mrp});s.hosp=document.getElementById('hosp').value.trim();s.days=document.getElementById('days').value;save();renderScan();}
   });
   document.getElementById('demo')?.addEventListener('click',()=>{
     s.items=[{name:'Room charge',qty:3,rate:5000,mrp:0},{name:'Paracetamol 500mg',qty:10,rate:100,mrp:80},{name:'Surgery',qty:1,rate:30000,mrp:0}];
     s.hosp='City Hospital';s.days='3';save();renderScan();
   });
   document.querySelectorAll('[data-del]')?.forEach(b=>b.addEventListener('click',()=>{s.items.splice(+b.dataset.del,1);save();renderScan();}));
+  document.getElementById('save-mem')?.addEventListener('click',async()=>{
+    const msg=document.getElementById('save-msg');
+    msg.textContent='Saving to Hindsight memory...';
+    try{await remember('Bill audit: '+billSummary());msg.textContent='Saved to Hindsight memory. Open Memory to see it.';msg.style.color='var(--ok)';}
+    catch(e){msg.textContent='Could not save: '+e.message;msg.style.color='var(--bad)';}
+  });
 }
+
+const SAMPLE_BILL='City Hospital, 3 days stay. Room charge: 3 days x ₹5,000. Paracetamol 500mg: 10 units x ₹100 (MRP ₹80 per unit). Surgery: 1 x ₹30,000. Advice fee: 1 x ₹2,500.';
 
 function renderAI(){
+  const withMem=s.aiMode!=='plain';
   document.getElementById('app').innerHTML=`
     <div class="card"><h2>AI Bill Audit</h2>
-    <p class="sub">Paste your bill details for AI analysis.</p>
+    <p class="sub">Paste your bill details and compare the answer without memory and with memory.</p>
+    <div class="seg" role="group" aria-label="Memory mode">
+      <button id="mode-memory" class="${withMem?'':'s'}">With Memory</button>
+      <button id="mode-plain" class="${withMem?'s':''}">Without Memory</button>
+    </div>
+    <p class="sub" id="mode-note" style="margin-top:8px">${withMem?'BillGuard saves this bill to Hindsight memory and uses your past bills in the answer.':'BillGuard answers from this bill only. It does not use or save memory.'}</p>
     <textarea id="ai-input" rows="4" placeholder="Enter itemised bill items..."></textarea>
     <button class="full" id="ai-btn">Run AI Audit</button>
-    <div id="ai-result" class="card mt-3" style="display:none;"></div></div>
-    <button class="full" onclick="showSection('dashboard')">Back to Dashboard</button>`;
-  document.getElementById('ai-btn')?.addEventListener('click',runAIAudit);
+    <button class="s full" id="ai-demo">Load sample bill</button>
+    <div id="ai-result" style="margin-top:12px"></div></div>
+    <div class="card"><h2>Ask Your Memory</h2>
+    <p class="sub">Ask what BillGuard remembers about your past bills and hospitals.</p>
+    <input id="mem-q" placeholder="What do you remember about my past bills?">
+    <button class="full" id="mem-ask">Ask</button>
+    <div id="mem-a" style="margin-top:12px"></div></div>
+    <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
+  const pick=mode=>{
+    s.aiMode=mode;save();
+    const wm=mode!=='plain';
+    document.getElementById('mode-memory').className=wm?'':'s';
+    document.getElementById('mode-plain').className=wm?'s':'';
+    document.getElementById('mode-note').textContent=wm?'BillGuard saves this bill to Hindsight memory and uses your past bills in the answer.':'BillGuard answers from this bill only. It does not use or save memory.';
+    document.getElementById('ai-result').innerHTML='';
+  };
+  document.getElementById('mode-memory').addEventListener('click',()=>pick('memory'));
+  document.getElementById('mode-plain').addEventListener('click',()=>pick('plain'));
+  document.getElementById('ai-demo').addEventListener('click',()=>{document.getElementById('ai-input').value=SAMPLE_BILL;});
+  document.getElementById('ai-btn').addEventListener('click',runAIAudit);
+  document.getElementById('mem-ask').addEventListener('click',askMemory);
+  document.getElementById('mem-ask').disabled=false;
 }
 
-function runAIAudit(){
+async function runAIAudit(){
   const input=document.getElementById('ai-input').value.trim();
   if(!input){alert('Enter bill details');return;}
-  const resultEl=document.getElementById('ai-result');
-  resultEl.style.display='block';
-  resultEl.innerHTML='<p>Analyzing with AI...</p>';
-  setTimeout(()=>{resultEl.innerHTML='<p>AI found '+(Math.floor(Math.random()*5)+1)+' potential issues. Estimated savings: ₹'+Math.floor(Math.random()*10000)+'</p>';},1500);
+  const btn=document.getElementById('ai-btn'),out=document.getElementById('ai-result');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  const withMem=s.aiMode!=='plain';
+  out.innerHTML='<p class="sub">'+(withMem?'Saving bill to memory and thinking with your past bills...':'Thinking without memory...')+'</p>';
+  try{
+    if(withMem){
+      await remember('Bill audit ('+new Date().toISOString().slice(0,10)+'): '+input);
+      const d=await post('/reflect',{bank:BANK,query:'Audit this hospital bill for overcharges, duplicate charges and wrong charges. Use what you remember about this patient\'s past bills and hospitals.\n\nBill: '+input});
+      out.innerHTML='<span class="badge">With Memory</span> <span class="sub">Saved to Hindsight</span><pre>'+esc(d.response||'No answer yet.')+'</pre><p class="sub">Open Memory to see what was saved.</p>';
+    }else{
+      const d=await post('/baseline',{query:input});
+      out.innerHTML='<span class="badge warn">Without Memory</span> <span class="sub">Bill not saved</span><pre>'+esc(d.response||'No answer yet.')+'</pre>';
+    }
+  }catch(e){
+    out.innerHTML='<div class="alert bad">'+esc(e.message||'Could not reach the server. Please try again.')+'</div>';
+  }finally{btn.disabled=false;}
+}
+
+async function askMemory(){
+  const q=document.getElementById('mem-q').value.trim()||'What do you remember about my past bills?';
+  const out=document.getElementById('mem-a');
+  out.innerHTML='<p class="sub">Searching memory...</p>';
+  try{
+    const d=await post('/reflect',{bank:BANK,query:q});
+    out.innerHTML='<span class="badge">From Hindsight Memory</span><pre>'+esc(d.response||'No answer yet.')+'</pre>';
+  }catch(e){out.innerHTML='<div class="alert bad">'+esc(e.message||'Could not reach the server.')+'</div>';}
+}
+
+function renderMemory(){
+  document.getElementById('app').innerHTML=`
+    <div class="card"><h2>Memory Panel</h2>
+    <p class="sub">This is what BillGuard stores in Hindsight. It grows each time you audit a bill.</p>
+    <div class="sum"><div>Total memories<b id="m-total" style="font-size:17px">...</b></div><div>Bank<b style="font-size:13px;word-break:break-all">${esc(BANK)}</b></div></div>
+    <button class="s full" id="m-refresh">Refresh Memory</button></div>
+    <div class="card"><h2>Stored Memories</h2><div id="m-list"><p class="sub">Loading...</p></div></div>
+    <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
+  document.getElementById('m-refresh').addEventListener('click',loadMemory);
+  loadMemory();
+}
+
+async function loadMemory(){
+  const t=document.getElementById('m-total'),l=document.getElementById('m-list');
+  if(!t||!l)return;
+  try{
+    const d=await recallBank();
+    t.textContent=d.totalMemories||0;
+    const m=d.memories||[];
+    l.innerHTML=m.length?m.map(x=>`<div class="mem-item"><div class="sub">${esc(when(x.createdAt))}${x.factType?' · '+esc(x.factType):''}</div><p>${esc(x.text)}</p></div>`).join(''):'<p class="sub">No memories yet. Open AI Audit and run a bill audit.</p>';
+  }catch(e){
+    t.textContent='0';
+    l.innerHTML='<div class="alert bad">Could not load memory: '+esc(e.message||'server error')+'</div>';
+  }
 }
 
 function renderHelpline(){
@@ -228,12 +324,12 @@ function renderHelpline(){
     <div class="card"><h2>Report Overcharges</h2>
     <p class="sub">Contact government helplines about billing issues.</p>
     ${helplines()}
-    <div class="mb-4"><label>Your name</label><input id="hl-name" placeholder="e.g. John Doe"></div>
-    <div class="mb-4"><label>Phone</label><input id="hl-phone" type="tel" placeholder="e.g. 9876543210"></div>
-    <div class="mb-4"><label>Complaint details</label><textarea id="hl-details" rows="3" placeholder="Describe the overcharge..."></textarea></div>
+    <label for="hl-name">Your name</label><input id="hl-name" placeholder="e.g. John Doe">
+    <label for="hl-phone">Phone</label><input id="hl-phone" type="tel" placeholder="e.g. 9876543210">
+    <label for="hl-details">Complaint details</label><textarea id="hl-details" rows="3" placeholder="Describe the overcharge..."></textarea>
     <button class="full" id="hl-btn">Submit Complaint</button>
-    <p class="sub">This opens your email client to 1098@gov.in</p>
-    <button class="full" onclick="showSection('dashboard')">Back to Dashboard</button>`;
+    <p class="sub">This opens your email client to 1098@gov.in</p></div>
+    <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
   document.getElementById('hl-btn')?.addEventListener('click',submitHelpline);
 }
 
@@ -250,63 +346,46 @@ function renderInsurance(){
   document.getElementById('app').innerHTML=`
     <div class="card"><h2>India Insurance Coverage Guide</h2>
     <p class="sub">What typical health insurance plans cover</p>
-    <div class="grid-2">
-      <div class="card p-4 border-l-4 border-accent"><h3>🏥 Room Charges</h3><p>Typically covered for medically necessary stays. Private room limits apply based on plan type.</p></div>
-      <div class="card p-4 border-l-4 border-secondary"><h3>💊 Surgery</h3><p>Usually 80-90% covered. Pre-authorization required for planned procedures and some emergency cases.</p></div>
-      <div class="card p-4 border-l-4 border-accent-cyan"><h3>💊 Medicines</h3><p>Formulary drugs covered. Generic preferred. Brand-name may have copay or deductible.</p></div>
-      <div class="card p-4 border-l-4 border-info"><h3>👨‍⚕️ Doctor Fees</h3><p>In-network providers fully covered. Out-of-network may balance-bill up to plan limits.</p></div>
-    </div>
-    <p class="text-center text-sm mt-4">Sources: IRDAI guidelines, major insurer plans, government health schemes (Ayushman Bharat, CGHS)</p>
-    <button class="full" onclick="showSection('dashboard')">Back to Dashboard</button>`;
+    <div class="card"><h3>🏥 Room Charges</h3><p>Typically covered for medically necessary stays. Private room limits apply based on plan type.</p></div>
+    <div class="card"><h3>💊 Surgery</h3><p>Usually 80-90% covered. Pre-authorization required for planned procedures and some emergency cases.</p></div>
+    <div class="card"><h3>💊 Medicines</h3><p>Formulary drugs covered. Generic preferred. Brand-name may have copay or deductible.</p></div>
+    <div class="card"><h3>👨‍⚕️ Doctor Fees</h3><p>In-network providers fully covered. Out-of-network may balance-bill up to plan limits.</p></div>
+    <p class="note">Sources: IRDAI guidelines, major insurer plans, government health schemes (Ayushman Bharat, CGHS)</p></div>
+    <button class="full" onclick="showSection('dashboard')">Back to Home</button>`;
 }
 
 function render(){
-  // Check if user is logged in
   const loggedIn=localStorage.getItem('bg-logged-in');
   if(!loggedIn){
-    document.getElementById('app').innerHTML=`<div class="auth card"><h2>Welcome to BillGuard</h2><p class="sub">Sign in to keep your health records, bills and medicines saved to your account.</p>
-    <div class="mb-4"><label for="login-email">Email address</label><input id="login-email" type="email" placeholder="you@example.com" value="${localStorage.getItem('bg-email')||''}"></div>
-    <div class="mb-4"><label for="login-password">Password</label><input id="login-password" type="password" placeholder="Enter password"></div>
+    document.getElementById('app').innerHTML=`<div class="card"><h2>Welcome to BillGuard</h2><p class="sub">Sign in to keep your bills and your Hindsight memory history.</p>
+    <label for="login-email">Email address</label><input id="login-email" type="email" placeholder="you@example.com" value="${esc(localStorage.getItem('bg-email')||'')}">
+    <label for="login-password">Password</label><input id="login-password" type="password" placeholder="Enter password">
     <button class="full" id="login-btn">Sign In</button>
-    <div class="seg" style="margin-top:12px;"><button class="s" id="create-account-btn" style="flex:1;">Create Account</button></div>
+    <button class="s full" id="create-account-btn">Create Account</button>
     <p class="note">Demo mode: use any email and password to sign in.</p>
-    <div id="login-error" class="sub" style="color:var(--bad);display:none;"></div>
-    </div>`;
-    document.getElementById('login-btn')?.addEventListener('click',()=>{
+    <div id="login-error" class="sub" style="color:var(--bad);display:none;"></div></div>`;
+    const go=()=>{
       const email=document.getElementById('login-email').value.trim();
       const pass=document.getElementById('login-password').value;
       const errEl=document.getElementById('login-error');
       if(!email||!email.includes('@')){errEl.textContent='Enter a valid email address';errEl.style.display='block';return;}
       if(!pass){errEl.textContent='Enter a password';errEl.style.display='block';return;}
-      // Save session
       localStorage.setItem('bg-logged-in','true');
       localStorage.setItem('bg-email',email);
       s.user={name:email.split('@')[0],email:email};
       s.tab='dashboard';
       save();
       render();
-    });
-    document.getElementById('create-account-btn')?.addEventListener('click',()=>{
-      const email=document.getElementById('login-email').value.trim();
-      const pass=document.getElementById('login-password').value;
-      const errEl=document.getElementById('login-error');
-      if(!email||!email.includes('@')){errEl.textContent='Enter a valid email address';errEl.style.display='block';return;}
-      if(!pass){errEl.textContent='Enter a password';errEl.style.display='block';return;}
-      // Create account and save session
-      localStorage.setItem('bg-logged-in','true');
-      localStorage.setItem('bg-email',email);
-      localStorage.setItem('bg-account','true');
-      s.user={name:email.split('@')[0],email:email};
-      s.tab='dashboard';
-      save();
-      render();
-    });
+    };
+    document.getElementById('login-btn').addEventListener('click',go);
+    document.getElementById('create-account-btn').addEventListener('click',go);
     return;
   }
   if(!s.user){s.user={name:localStorage.getItem('bg-email')||'User',email:localStorage.getItem('bg-email')||''};}
   if(s.tab==='dashboard'||!s.tab)renderDashboard();
   else if(s.tab==='scan')renderScan();
   else if(s.tab==='ai')renderAI();
+  else if(s.tab==='memory')renderMemory();
   else if(s.tab==='helpline')renderHelpline();
   else if(s.tab==='insurance')renderInsurance();
 }

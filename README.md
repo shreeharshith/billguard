@@ -48,10 +48,18 @@ Open `http://127.0.0.1:3000`.
 
 ## Demo Flow
 
-1. **Without Memory**: Toggle to "Without Memory" mode, ask about a bill issue → generic audit advice.
-2. **With Memory**: Toggle to "With Memory" mode, report the same issue → personalized advice using patient's billing history.
-3. **Memory Panel**: Watch the memory bank grow as bill audits accumulate.
-4. **Before/After**: Show the same query with and without memory to demonstrate the difference.
+1. **Without Memory**: Open AI Audit, click **Load sample bill**, pick **Without Memory**, click **Run AI Audit** → generic audit advice.
+2. **With Memory**: Pick **With Memory**, click **Run AI Audit** → the bill is saved to Hindsight and the advice uses past memories.
+3. **Memory Panel**: Open **Memory** to see the memory bank and count grow as bill audits accumulate.
+4. **Ask Your Memory**: Ask "What do you remember about my past bills?" → answer built from Hindsight memory.
+5. **Bill Scan**: Add bill items, see overcharge flags, and click **Save this bill to memory**.
+
+## Submission Content
+
+- `ARTICLE.md` — article about the project
+- `SOCIAL_POST.md` — social media post
+- `DEMO_SCRIPT.md` — demo video script
+- Live demo: https://billguard-2.onrender.com
 
 ## Hindsight Integration
 

@@ -181,7 +181,7 @@ async function handleBankInfo(req){
     label: m.label || m.id.substring(0, 8),
     factType: m.fact_type,
     state: m.state,
-    createdAt: m.created_at,
+    createdAt: m.date || m.mentioned_at || m.created_at || null,
     tags: m.tags || []
   }));
 
