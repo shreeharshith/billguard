@@ -28,7 +28,26 @@ const SESSION_DAYS = 7;
 const PROTECTED_ROUTES = new Set(["/api/retain", "/api/recall", "/api/reflect", "/api/bank", "/api/baseline"]);
 
 const INDEX_FILE = new URL("./index.html", import.meta.url);
+const PRIVACY_FILE = new URL("./PRIVACY.md", import.meta.url);
 const PRICES_FILE = new URL("./nppa-ceiling-prices.json", import.meta.url);
+
+/* Render PRIVACY.md as a small public HTML page at /privacy (used for Google OAuth branding). */
+function privacyHtml(md){
+  const lines = String(md || "").replace(/\r/g, "").split("\n");
+  let body = "";
+  let inList = false;
+  for (const line of lines){
+    const t = line.trim();
+    if (!t){ if (inList){ body += "</ul>"; inList = false; } continue; }
+    if (t.startsWith("- ")){ if (!inList){ body += "<ul>"; inList = true; } body += "<li>" + esc(t.slice(2)) + "</li>"; continue; }
+    if (inList){ body += "</ul>"; inList = false; }
+    if (t.startsWith("## ")) body += "<h2>" + esc(t.slice(3)) + "</h2>";
+    else if (t.startsWith("# ")) body += "<h1>" + esc(t.slice(2)) + "</h1>";
+    else body += "<p>" + esc(t) + "</p>";
+  }
+  if (inList) body += "</ul>";
+  return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>BillGuard Privacy Policy</title><style>body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1b2430;background:#f6f8fb}h1{font-size:28px}h2{font-size:19px;margin-top:28px}a{color:#0b6bcb}</style></head><body>" + body + "<p><a href=\"/\">Back to BillGuard</a></p></body></html>";
+}
 
 /* ---------- Official NPPA medicine prices ---------- */
 /* Ceiling prices of all scheduled formulations (DPCO 2013) come from the
@@ -496,6 +515,12 @@ async function handleRequest(req){
     const file = Bun.file(INDEX_FILE);
     if (!(await file.exists())) return new Response("index.html not found", { status: 404 });
     return new Response(file, {
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }
+    });
+  }
+  if (method === "GET" && (path === "/privacy" || path === "/privacy.html")){
+    const md = await Bun.file(PRIVACY_FILE).text().catch(() => "");
+    return new Response(privacyHtml(md), {
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }
     });
   }
