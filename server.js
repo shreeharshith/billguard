@@ -323,11 +323,14 @@ async function handleMedicinePrice(req){
       branded.push(row);
       if (!yearMonth && row.yearMonth) yearMonth = row.yearMonth;
     }
-    branded.sort((a, b) => {
-      const at = tokens.every(t => (a.name + " " + a.composition).toLowerCase().includes(t)) ? 0 : 1;
-      const bt = tokens.every(t => (b.name + " " + b.composition).toLowerCase().includes(t)) ? 0 : 1;
-      return at - bt || a.mrpPerUnit - b.mrpPerUnit || a.name.localeCompare(b.name);
-    });
+    const relevance = x => {
+      const hay = (x.name + " " + x.composition).toLowerCase();
+      const comp = (x.composition || x.name).toLowerCase();
+      const all = tokens.every(t => hay.includes(t)) ? 0 : 3;
+      const first = comp.startsWith(firstToken) ? 0 : (comp.includes(firstToken) ? 1 : 2);
+      return all + first;
+    };
+    branded.sort((a, b) => relevance(a) - relevance(b) || a.mrpPerUnit - b.mrpPerUnit || a.name.localeCompare(b.name));
     branded = branded.slice(0, 60);
   } catch (e) {
     liveOk = false;
