@@ -3,3 +3,5 @@ data/
 .env
 .freebuff/
 *.log
+bun.lock
+bun.lockb
