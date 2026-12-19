@@ -15,8 +15,8 @@ Project: BillGuard, an AI hospital bill auditor that remembers your bills.
 - [ ] **Demo video showing the agent in action** — record using `DEMO_SCRIPT.md`, upload it, and add the link here:
   - Video link: TO_BE_ADDED
 - [x] **Live project demo** — https://billguard-2.onrender.com
-- [x] **Article** — `ARTICLE.md` (every team member must publish their own copy)
-- [x] **Social media post** — `SOCIAL_POST.md` (every team member must publish their own post)
+- [x] **Article** — published on DEV: https://dev.to/shreeharshith/i-built-a-hospital-bill-auditor-that-remembers-your-bills-with-hindsight-a9g (copy in `ARTICLE.md`)
+- [x] **Social media post** — published on LinkedIn: https://www.linkedin.com/feed/update/urn:li:activity:7539935096016060416/ (first comment has article URL and the Hindsight repo link; copy in `SOCIAL_POST.md`)
 - [x] **Article images** — `architecture.png` (architecture diagram) and `screenshots/app.png` (live site screenshot), embedded in `ARTICLE.md`. Add your own UI screenshots after sign-in before publishing.
 - [ ] **Video content deliverable** — add the published link from every team member here.
 - [x] **Explanation of how Hindsight memory is used** — `README.md` ("Hindsight Integration") and `ARTICLE.md` ("Where Hindsight fits in the stack").
