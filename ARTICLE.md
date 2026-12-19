@@ -17,6 +17,8 @@ Code: https://github.com/shreeharshith/billguard
 
 ## Where Hindsight fits in the stack
 
+![BillGuard architecture: browser, Bun server, Hindsight Cloud, Groq and Render](architecture.png)
+
 The server is a small Bun app. Every memory call goes to Hindsight Cloud over HTTPS. The first design decision was to make the bank ID come from the signed-in Google user, not from the browser.
 
 ```js
@@ -86,6 +88,8 @@ BillGuard is not a legal or medical tool. It flags likely overcharges using MRP 
 - Hosting: Render
 
 ## Try it
+
+![BillGuard sign-in screen on the live site](screenshots/app.png)
 
 1. Open https://billguard-2.onrender.com and sign in with your Google (Gmail) account.
 2. Open **AI Audit**, click **Load sample bill**, run it in **Without Memory** mode.

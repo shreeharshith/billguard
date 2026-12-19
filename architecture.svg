@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="640" fill="#f6f8fb"/>
+  <text x="40" y="58" font-size="32" font-weight="700" fill="#0f172a">BillGuard architecture: where Hindsight sits</text>
+  <text x="40" y="88" font-size="17" fill="#475569">One Bun server. The browser never picks the memory bank. The verified Google user ID does.</text>
+
+  <!-- Browser -->
+  <rect x="40" y="140" width="240" height="190" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="60" y="176" font-size="19" font-weight="700" fill="#1d4ed8">Browser (index.html)</text>
+  <text x="60" y="208" font-size="15" fill="#334155">Bill Scan</text>
+  <text x="60" y="234" font-size="15" fill="#334155">AI Audit: With / Without</text>
+  <text x="60" y="260" font-size="15" fill="#334155">Memory Panel</text>
+  <text x="60" y="286" font-size="15" fill="#334155">Ask Your Memory</text>
+  <text x="60" y="312" font-size="15" fill="#334155">Helpline and Insurance</text>
+
+  <!-- Server -->
+  <rect x="400" y="110" width="330" height="260" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="420" y="146" font-size="19" font-weight="700" fill="#0f766e">Bun server (server.js)</text>
+  <text x="420" y="180" font-size="15" fill="#334155">Google ID token check</text>
+  <text x="420" y="206" font-size="15" fill="#334155">bankFor(sub) -> billguard-user-&lt;id&gt;</text>
+  <text x="420" y="232" font-size="15" fill="#334155">handleRetain / handleRecall</text>
+  <text x="420" y="258" font-size="15" fill="#334155">handleReflect / handleBankInfo</text>
+  <text x="420" y="284" font-size="15" fill="#334155">Bill rules + NPPA price list</text>
+  <text x="420" y="310" font-size="15" fill="#334155">Baseline call (no memory)</text>
+  <text x="420" y="340" font-size="13" fill="#64748b">Client never sends a bank name</text>
+
+  <!-- Hindsight -->
+  <rect x="850" y="120" width="300" height="130" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="870" y="156" font-size="19" font-weight="700" fill="#7c3aed">Hindsight Cloud</text>
+  <text x="870" y="186" font-size="15" fill="#334155">retain: store bill facts</text>
+  <text x="870" y="212" font-size="15" fill="#334155">recall + reflect: answer with memory</text>
+  <text x="870" y="236" font-size="13" fill="#64748b">One private bank per user</text>
+
+  <!-- Groq -->
+  <rect x="850" y="300" width="300" height="100" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+  <text x="870" y="336" font-size="19" font-weight="700" fill="#b45309">Groq LLM</text>
+  <text x="870" y="364" font-size="15" fill="#334155">openai/gpt-oss-120b</text>
+  <text x="870" y="386" font-size="13" fill="#64748b">Without Memory baseline only</text>
+
+  <!-- Render -->
+  <rect x="400" y="450" width="330" height="90" rx="14" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>
+  <text x="420" y="486" font-size="19" font-weight="700" fill="#475569">Render (free web service)</text>
+  <text x="420" y="514" font-size="15" fill="#334155">Serves UI, /api/* and /logo.svg</text>
+
+  <!-- Arrows -->
+  <line x1="280" y1="235" x2="396" y2="235" stroke="#1d4ed8" stroke-width="3"/>
+  <polygon points="396,235 382,227 382,243" fill="#1d4ed8"/>
+  <text x="292" y="220" font-size="13" fill="#1d4ed8">HTTPS / JSON</text>
+
+  <line x1="730" y1="200" x2="846" y2="185" stroke="#7c3aed" stroke-width="3"/>
+  <polygon points="846,185 832,179 835,195" fill="#7c3aed"/>
+  <text x="738" y="172" font-size="13" fill="#7c3aed">retain / reflect</text>
+
+  <line x1="730" y1="295" x2="846" y2="340" stroke="#b45309" stroke-width="3"/>
+  <polygon points="846,340 833,331 838,347" fill="#b45309"/>
+  <text x="738" y="322" font-size="13" fill="#b45309">baseline</text>
+
+  <line x1="565" y1="370" x2="565" y2="446" stroke="#475569" stroke-width="3"/>
+  <polygon points="565,446 557,432 573,432" fill="#475569"/>
+</svg>

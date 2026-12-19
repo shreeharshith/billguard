@@ -17,8 +17,9 @@ Project: BillGuard, an AI hospital bill auditor that remembers your bills.
 - [x] **Live project demo** — https://billguard-2.onrender.com
 - [x] **Article** — `ARTICLE.md` (every team member must publish their own copy)
 - [x] **Social media post** — `SOCIAL_POST.md` (every team member must publish their own post)
+- [x] **Article images** — `architecture.png` (architecture diagram) and `screenshots/app.png` (live site screenshot), embedded in `ARTICLE.md`. Add your own UI screenshots after sign-in before publishing.
 - [ ] **Video content deliverable** — add the published link from every team member here.
-- [x] **Explanation of how Hindsight memory is used** — `README.md` ("Hindsight Integration") and `ARTICLE.md` ("How Hindsight memory is used").
+- [x] **Explanation of how Hindsight memory is used** — `README.md` ("Hindsight Integration") and `ARTICLE.md` ("Where Hindsight fits in the stack").
 
 ## Memory proof (25% judging)
 
