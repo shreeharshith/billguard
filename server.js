@@ -25,7 +25,7 @@ if (!SESSION_SECRET){
 }
 const SESSION_COOKIE = "bg_session";
 const SESSION_DAYS = 7;
-const PROTECTED_ROUTES = new Set(["/api/retain", "/api/recall", "/api/reflect", "/api/bank", "/api/baseline"]);
+const PROTECTED_ROUTES = new Set(["/api/retain", "/api/recall", "/api/reflect", "/api/bank", "/api/baseline", "/api/scan-bill"]);
 
 const INDEX_FILE = new URL("./index.html", import.meta.url);
 const PRIVACY_FILE = new URL("./PRIVACY.md", import.meta.url);
@@ -364,6 +364,143 @@ async function handleBaseline(req){
   return json({ ok: true, response, mode: "without-memory" });
 }
 
+/* ---------- Bill photo scan: read charges from bill text (from camera OCR or typed) ---------- */
+const MED_RE = /(\b\d+(?:\.\d+)?\s?(?:mg|ml|mcg|gm|iu|units?)\b|tablet|tabs?\b|caps?\b|capsule|syrup|injection|\binj\b|\bdrip\b|vial|ampoule|ointment|drops?\b|paracetamol|dolo|azithro|amoxic|amoxicillin|pantop|ceftri|saline|ibuprofen|aspirin|metformin|insulin|antibiotic|medicine|drug|\bors\b|vitamin|\biv\b)/i;
+const SKIP_RE = /^(grand\s+total|sub\s*-?\s*total|total|net\s+amount|amount\s+payable|balance|discount|advance|deposit|bill\s*(no|number|date)|date|uhid|ip\s*no|op\s*no|patient|name|age|sex|address|phone|mobile|thank|hospital\s+bill|tax|gst)\b/i;
+function toNum(v){ const n = Number(String(v == null ? "" : v).replace(/[₹,\s]/g, "")); return isFinite(n) ? n : 0; }
+
+/* Rule-based reader. Used when Groq is not configured or the answer is not clean JSON. */
+function parseBillRules(text){
+  const lines = String(text || "").replace(/\r/g, "\n").split(/\n+|(?<=[.;])\s+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const items = [];
+  let hospital = "", days = 0;
+  for (const line of lines){
+    if (!hospital){
+      const h = line.match(/([A-Za-z][A-Za-z .&'()-]{2,60}?(?:hospital|clinic|medical|nursing home|health ?care|institute|diagnostics?))/i);
+      if (h) hospital = h[1].replace(/[^A-Za-z0-9 .&'()-]/g, "").trim();
+    }
+    if (!days){
+      const d = line.match(/(?:stay|admitted|admission)[^0-9]{0,20}(\d{1,3})\s*days?/i) || line.match(/(\d{1,3})\s*days?\s*(?:of\s*)?stay/i);
+      if (d) days = Number(d[1]) || 0;
+    }
+    if (SKIP_RE.test(line)) continue;
+    if (!/[0-9]/.test(line)) continue;
+    let name = "", qty = 0, rate = 0;
+    // A: "Room charge: 3 days x ₹5,000" / "Paracetamol 500mg: 10 units x ₹100"
+    const a = line.match(/^(.+?)[\s:\-–]+(?:qty\s*)?(\d+(?:\.\d+)?)\s*(?:units?|tabs?|tablets?|caps?|capsules?|days?|nos?|pcs?|vials?|bottles?|doses?|strips?)?\s*[x×*@]\s*(?:₹|rs\.?|inr)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+    if (a){ name = a[1]; qty = toNum(a[2]); rate = toNum(a[3]); }
+    // B: "Paracetamol 500mg qty 10 rate 100"
+    if (!a && /\b(qty|quantity)\b/i.test(line) && /\b(rate|price|amount|cost)\b/i.test(line)){
+      const qm = line.match(/\b(?:qty|quantity)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+      const rm = line.match(/\b(?:rate|price|amount|cost)\b\s*[:=]?\s*(?:₹|rs\.?|inr)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+      const firstKw = line.search(/\b(qty|quantity|rate|price|amount|cost)\b/i);
+      if (qm && rm && firstKw > 1){ qty = toNum(qm[1]); rate = toNum(rm[1]); name = line.slice(0, firstKw); }
+    }
+    // C: "Registration fee ₹500" (one unit)
+    if (!a && !rate){
+      const c = line.match(/^([A-Za-z][A-Za-z0-9 ./%()+-]{2,60}?)[\s:–-]+(?:₹|rs\.?|inr)\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+      if (c){ name = c[1]; qty = 1; rate = toNum(c[2]); }
+    }
+    if (!name || !(rate > 0)) continue;
+    name = name.replace(/^[\d.)\-–\s]+/, "").replace(/[:\-–,\s]+$/, "").trim();
+    if (name.length < 2 || name.length > 80) continue;
+    if (/\b(total|subtotal|balance|payable|discount|advance|deposit)\b/i.test(name)) continue;
+    const mm = line.match(/\bmrp\b\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+    const mrp = mm ? toNum(mm[1]) : 0;
+    if (!(qty > 0)) qty = 1;
+    const kind = (mrp > 0 || MED_RE.test(name)) ? "medicine" : "other";
+    items.push({ name: name.slice(0, 80), kind, qty, rate, mrp: kind === "medicine" ? mrp : 0 });
+    if (items.length >= 60) break;
+  }
+  return { hospital, days, items };
+}
+
+function scanTotals(items){
+  let total = 0, medicines = 0, other = 0;
+  for (const it of items){ const amt = it.qty * it.rate; total += amt; if (it.kind === "medicine") medicines += amt; else other += amt; }
+  return { total: Math.round(total), medicines: Math.round(medicines), other: Math.round(other) };
+}
+
+function cleanScanItems(list){
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []){
+    if (!raw || typeof raw !== "object") continue;
+    let name = String(raw.name || raw.item || "").replace(/\s+/g, " ").trim();
+    if (name.length < 2 || SKIP_RE.test(name)) continue;
+    name = name.slice(0, 80);
+    let qty = toNum(raw.qty != null ? raw.qty : raw.quantity);
+    if (!(qty > 0)) qty = 1;
+    const rate = toNum(raw.rate != null ? raw.rate : (raw.price != null ? raw.price : (raw.amount != null ? raw.amount : raw.unitPrice)));
+    if (!(rate > 0)) continue;
+    const mrp = Math.max(0, toNum(raw.mrp));
+    const kind = (String(raw.kind || "").toLowerCase() === "medicine" || mrp > 0 || MED_RE.test(name)) ? "medicine" : "other";
+    out.push({ name, kind, qty: Math.round(qty * 100) / 100, rate, mrp: kind === "medicine" ? mrp : 0 });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
+function billSummaryText(parsed){
+  const t = scanTotals(parsed.items);
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const parts = [];
+  parts.push((parsed.hospital ? parsed.hospital + " bill" : "Bill") + " total is " + inr(t.total) + " for " + parsed.items.length + " charge" + (parsed.items.length === 1 ? "" : "s") + ".");
+  parts.push("Medicines cost " + inr(t.medicines) + ". Other charges cost " + inr(t.other) + ".");
+  const over = parsed.items.filter(it => it.mrp > 0 && it.rate > it.mrp);
+  if (over.length){
+    parts.push("Medicines charged above the printed MRP: " + over.map(it => it.name + " at " + inr(it.rate) + " vs MRP " + inr(it.mrp) + " (extra " + inr((it.rate - it.mrp) * it.qty) + ")").join("; ") + ".");
+  } else if (parsed.items.some(it => it.kind === "medicine")){
+    parts.push("No medicine is charged above its printed MRP.");
+  }
+  const top = parsed.items.slice().sort((a, b) => b.qty * b.rate - a.qty * a.rate).slice(0, 3);
+  parts.push("Biggest charges: " + top.map(it => it.name + " " + inr(it.qty * it.rate)).join(", ") + ".");
+  return parts.join(" ");
+}
+
+async function callGroqJson(systemPrompt, userMessage, maxTokens){
+  if (!GROQ_API_KEY) return null;
+  try{
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + GROQ_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userMessage }],
+        temperature: 0.1,
+        max_tokens: maxTokens || 1400,
+        response_format: { type: "json_object" }
+      }),
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!res.ok){ console.error("[groq-json] error", res.status, (await res.text().catch(() => "")).slice(0, 200)); return null; }
+    const data = await res.json();
+    const raw = data.choices?.[0]?.message?.content || "";
+    try { return JSON.parse(raw); } catch { const m = raw.match(/\{[\s\S]*\}/); if (m){ try { return JSON.parse(m[0]); } catch {} } return null; }
+  }catch(e){ console.error("[groq-json]", e && e.message); return null; }
+}
+
+async function handleScanBill(req){
+  const body = await req.json().catch(() => null);
+  const text = String((body && body.text) || "").trim().slice(0, 12000);
+  if (text.length < 5) return json({ error: "Bill text required" }, 400);
+  const rules = parseBillRules(text);
+  let items = rules.items, hospital = rules.hospital, days = rules.days, source = "rules";
+  if (GROQ_API_KEY){
+    const sys = "You extract charges from Indian hospital bills. Return only one JSON object with keys: hospital (string), days (number of days stayed or 0), items (array of objects with keys name, kind, qty, rate, mrp). kind is \"medicine\" for medicines, tablets, capsules, syrups, injections, drips, saline and pharmacy items. kind is \"other\" for room charges, surgery, doctor or advice fees, procedures, diagnostics, tests, food and services. qty is the number of units, days or pieces. rate is the rupee price for one unit. mrp is the printed MRP for one unit of a medicine, or 0 if it is not printed. Use only charges that appear in the bill text. Do not invent items. Do not include totals, discounts or taxes as items.";
+    const g = await callGroqJson(sys, "Bill text:\n" + text);
+    if (g){
+      const gi = cleanScanItems(g.items);
+      if (gi.length){ items = gi; source = "groq"; }
+      if (g.hospital && String(g.hospital).trim().length > 1) hospital = String(g.hospital).trim().replace(/\s+/g, " ").slice(0, 60);
+      const gd = toNum(g.days);
+      if (gd > 0 && gd < 365) days = Math.round(gd);
+    }
+  }
+  if (!items.length) return json({ error: "No charges found in this bill text. Take a clearer photo, or type the items in the form below." }, 422);
+  const totals = scanTotals(items);
+  return json({ ok: true, source, hospital, days, items, totals, summary: billSummaryText({ hospital, items }) });
+}
+
 /* ---------- NPPA medicine price handlers ---------- */
 function priceTokens(q){
   return String(q || "").toLowerCase().split(/[^a-z0-9./]+/).filter(t => t.length > 1);
@@ -555,6 +692,7 @@ async function handleRequest(req){
     if (method === "GET" && path === "/api/medicines") return handleMedicines(req);
     if (method === "GET" && path === "/api/medicine-price") return await handleMedicinePrice(req);
     if (method === "POST" && path === "/api/baseline") return await handleBaseline(req);
+    if (method === "POST" && path === "/api/scan-bill") return await handleScanBill(req);
     if (method === "GET" && path === "/api/health") return await handleHealth();
     return json({ error: "Not found." }, 404);
   } catch (e) {

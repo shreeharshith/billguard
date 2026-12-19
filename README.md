@@ -86,6 +86,7 @@ Medicine prices in Bill Scan come from the Government of India National Pharmace
 3. **Memory Panel**: Open **Memory** to see the memory bank and count grow as bill audits accumulate.
 4. **Ask Your Memory**: Ask "What do you remember about my past bills?" → answer built from Hindsight memory.
 5. **Bill Scan**: Add bill items, see overcharge flags, and click **Save this bill to memory**.
+6. **Scan a bill photo**: In **Scan**, tap **Open camera** (or **Choose a photo of the bill**) and take a photo of the bill. BillGuard reads the text from the photo, finds medicine charges and other extra charges, and shows a bill summary: total, medicine cost, other charges, and any medicine charged above MRP.
 
 ## Memory Bank Per User
 
