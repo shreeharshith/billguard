@@ -91,6 +91,10 @@ BillGuard is not a legal or medical tool. It flags likely overcharges using MRP 
 
 ![BillGuard sign-in screen on the live site](screenshots/app.png)
 
+![AI Audit with Memory: the sample City Hospital bill is saved to Hindsight and audited](screenshots/ai-audit-memory.png)
+
+![Memory Panel: 14 stored memories in the private per-user Hindsight bank](screenshots/memory-panel.png)
+
 1. Open https://billguard-2.onrender.com and sign in with your Google (Gmail) account.
 2. Open **AI Audit**, click **Load sample bill**, run it in **Without Memory** mode.
 3. Switch to **With Memory** and run it again. The bill is saved to Hindsight.
